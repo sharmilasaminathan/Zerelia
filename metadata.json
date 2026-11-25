@@ -1,0 +1,6 @@
+{
+  "name": "Vrinda Luxe - Heritage Saree Couture",
+  "description": "Premium luxury Indian saree e-commerce boutique featuring authentic handloom Kanjeevaram, Banarasi, and Chanderi sarees in Royal Navy Blue and Champagne Gold.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

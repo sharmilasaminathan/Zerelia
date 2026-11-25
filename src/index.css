@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Marcellus", Georgia, serif;
+  --font-display: "Cinzel", "Marcellus", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@layer base {
+  :root {
+    --ink: #0A1535;
+    --navy: #0A1535;
+    --navy-2: #0E1E4A;
+    --gold: #C9A34A;
+    --gold-soft: #E2C98A;
+    --ivory: #FDFBF7;
+    --ivory-dim: #EFEADF;
+    --line: rgba(201, 163, 74, 0.35);
+    --page: #FDFBF7;
+    --page-2: #F8F5EF;
+    --fg: #0A1535;
+    --muted: #4B5068;
+    --gold-deep: #C9A34A;
+    --rule: rgba(10, 21, 53, 0.14);
+    --display: "Marcellus", Georgia, serif;
+    --brand: "Cinzel", serif;
+    --body: "Plus Jakarta Sans", -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--page);
+    color: var(--fg);
+    font-family: var(--body);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.015em;
+  }
+
+  .font-display {
+    font-family: var(--brand);
+    letter-spacing: 0.08em;
+  }
+
+  .font-price {
+    font-family: "Cinzel", "Marcellus", serif;
+    letter-spacing: 0.03em;
+  }
+
+  .font-sans {
+    font-family: var(--body);
+  }
+}
+
+/* Shared Layout Container */
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 36px);
+}
+
+/* ZERÈLIA Exact Header Styles */
+.announce {
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+  text-align: center;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.head-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-block: 10px;
+}
+
+.logo {
+  display: block;
+  width: 168px;
+  max-width: 100%;
+  justify-self: center;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: lighten;
+}
+
+.nav-left,
+.nav-right {
+  display: flex;
+  gap: 26px;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.nav-right {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.nav-left a,
+.nav-right a {
+  color: var(--ivory-dim);
+  padding-block: 6px;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+
+.nav-left a:hover,
+.nav-right a:hover {
+  color: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.cat-row {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .head-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-block: 8px;
+    width: 100%;
+  }
+
+  .nav-left {
+    display: none;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .nav-right > a {
+    display: none;
+  }
+
+  .logo {
+    width: 116px;
+    max-height: 38px;
+    justify-self: center;
+    margin: 0 auto;
+  }
+}
+
+/* ZERÈLIA Exact Footer Styles */
+footer.site-foot {
+  background: var(--ink);
+  border-top: 1px solid var(--line);
+  color: var(--ivory);
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.foot-grid .logo {
+  width: 190px;
+  justify-self: start;
+  margin-bottom: 14px;
+}
+
+.foot-grid p {
+  color: var(--ivory-dim);
+  font-size: 0.9rem;
+  max-width: 34ch;
+}
+
+.foot-grid h4 {
+  margin: 0 0 14px;
+  font-weight: 400;
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.foot-grid ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--ivory-dim);
+}
+
+.foot-grid li a {
+  transition: color 0.2s;
+}
+
+.foot-grid li a:hover {
+  color: var(--gold-soft);
+}
+
+.legal {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: var(--ivory-dim);
+}
+
+@media (max-width: 960px) {
+  .foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .foot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F5EF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9A34A;
+}
+
+/* Editorial & Silk Swatch System */
+.fab {
+  --c1: #7a1230;
+  --c2: #3a0718;
+  --zari: var(--gold);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+}
+
+.fab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, var(--zari) 0 1.6px, transparent 2.6px) 0 0 / 26px 26px;
+  opacity: 0.45;
+}
+
+.fab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16%;
+  background: linear-gradient(var(--zari), var(--zari)) 0 0 / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, var(--zari) 0 10px, transparent 10px 15px) 0 10px / 100% 5px no-repeat,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.0));
+  background-color: rgba(0, 0, 0, 0.18);
+}
+
+.fab .sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.12) 38%, transparent 50%, rgba(0, 0, 0, 0.25) 68%, transparent 82%);
+  mix-blend-mode: soft-light;
+}
