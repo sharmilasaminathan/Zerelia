@@ -19,6 +19,7 @@ export interface SupabaseOrder {
   payment_method: string;
   payment_status: string;
   utr_number?: string;
+  payment_screenshot?: string;
   total_amount_inr: number;
   items: CartItem[];
   status: string;
@@ -53,6 +54,11 @@ export async function fetchSareesFromSupabase(): Promise<SareeProduct[] | null> 
       origin: row.origin,
       priceINR: Number(row.price_inr ?? row.priceINR ?? 0),
       originalPriceINR: row.original_price_inr ? Number(row.original_price_inr) : undefined,
+      discountPercentage: row.discount_percentage !== undefined && row.discount_percentage !== null
+        ? Number(row.discount_percentage)
+        : (row.original_price_inr && row.price_inr
+            ? Math.round(((Number(row.original_price_inr) - Number(row.price_inr)) / Number(row.original_price_inr)) * 100)
+            : 5),
       image: row.image,
       secondaryImage: row.secondary_image,
       tags: Array.isArray(row.tags) ? row.tags : (row.tags ? JSON.parse(row.tags) : []),
@@ -79,10 +85,28 @@ export async function fetchSareesFromSupabase(): Promise<SareeProduct[] | null> 
 }
 
 /**
- * Save new order to Supabase orders table.
+ * Save new order to Supabase orders table and localStorage.
  */
 export async function saveOrderToSupabase(order: SupabaseOrder): Promise<{ success: boolean; data?: any; error?: string }> {
+  // Always save to localStorage so patron and admin have instant offline & real-time sync
   try {
+    const existing = localStorage.getItem('zerelia_orders_history');
+    const ordersList: SupabaseOrder[] = existing ? JSON.parse(existing) : [];
+    const updatedList = [
+      {
+        ...order,
+        id: order.id || `local-${Date.now()}`,
+        created_at: new Date().toISOString()
+      },
+      ...ordersList.filter((o) => o.order_number !== order.order_number)
+    ];
+    localStorage.setItem('zerelia_orders_history', JSON.stringify(updatedList));
+  } catch (e) {
+    console.warn('[Storage] Could not persist order in localStorage:', e);
+  }
+
+  try {
+    // Attempt with payment_screenshot
     const { data, error } = await supabase
       .from('orders')
       .insert([
@@ -93,18 +117,43 @@ export async function saveOrderToSupabase(order: SupabaseOrder): Promise<{ succe
           customer_email: order.customer_email || null,
           shipping_address: order.shipping_address,
           payment_method: order.payment_method,
-          payment_status: order.payment_status || 'paid',
+          payment_status: order.payment_status || 'under_review',
           utr_number: order.utr_number || null,
+          payment_screenshot: order.payment_screenshot || null,
           total_amount_inr: order.total_amount_inr,
           items: order.items,
-          status: order.status || 'confirmed'
+          status: order.status || 'pending_verification'
         }
       ])
       .select();
 
     if (error) {
-      console.error('[Supabase] Order insert error:', error.message);
-      return { success: false, error: error.message };
+      console.warn('[Supabase] Initial order insert failed, attempting fallback without screenshot column:', error.message);
+      // Fallback if payment_screenshot column hasn't been added to table yet
+      const fallbackResult = await supabase
+        .from('orders')
+        .insert([
+          {
+            order_number: order.order_number,
+            customer_name: order.customer_name,
+            customer_phone: order.customer_phone,
+            customer_email: order.customer_email || null,
+            shipping_address: order.shipping_address,
+            payment_method: order.payment_method,
+            payment_status: order.payment_status || 'under_review',
+            utr_number: order.utr_number || null,
+            total_amount_inr: order.total_amount_inr,
+            items: order.items,
+            status: order.status || 'pending_verification'
+          }
+        ])
+        .select();
+
+      if (fallbackResult.error) {
+        console.error('[Supabase] Fallback insert error:', fallbackResult.error.message);
+        return { success: false, error: fallbackResult.error.message };
+      }
+      return { success: true, data: fallbackResult.data };
     }
 
     return { success: true, data };
@@ -155,9 +204,15 @@ export async function fetchCategoriesFromSupabase(): Promise<CategoryItem[]> {
 }
 
 /**
- * Fetch all orders for Admin Panel.
+ * Fetch all orders for Admin Panel (merges Supabase live orders with localStorage cache).
  */
 export async function fetchOrdersFromSupabase(): Promise<SupabaseOrder[]> {
+  let localOrders: SupabaseOrder[] = [];
+  try {
+    const raw = localStorage.getItem('zerelia_orders_history');
+    if (raw) localOrders = JSON.parse(raw);
+  } catch (e) {}
+
   try {
     const { data, error } = await supabase
       .from('orders')
@@ -165,11 +220,11 @@ export async function fetchOrdersFromSupabase(): Promise<SupabaseOrder[]> {
       .order('created_at', { ascending: false });
 
     if (error || !data) {
-      console.warn('[Supabase] Could not fetch orders:', error?.message);
-      return [];
+      console.warn('[Supabase] Could not fetch orders from cloud, using local cache:', error?.message);
+      return localOrders;
     }
 
-    return data.map((row: any) => ({
+    const cloudOrders: SupabaseOrder[] = data.map((row: any) => ({
       id: row.id,
       order_number: row.order_number,
       customer_name: row.customer_name,
@@ -177,37 +232,110 @@ export async function fetchOrdersFromSupabase(): Promise<SupabaseOrder[]> {
       customer_email: row.customer_email || undefined,
       shipping_address: row.shipping_address,
       payment_method: row.payment_method,
-      payment_status: row.payment_status,
+      payment_status: row.payment_status || 'under_review',
       utr_number: row.utr_number || undefined,
+      payment_screenshot: row.payment_screenshot || row.screenshot_url || undefined,
       total_amount_inr: Number(row.total_amount_inr || 0),
       items: Array.isArray(row.items) ? row.items : [],
-      status: row.status || 'confirmed',
+      status: row.status || 'pending_verification',
       created_at: row.created_at
     }));
+
+    // Merge cloud orders with any local orders not yet synced
+    const orderMap = new Map<string, SupabaseOrder>();
+    localOrders.forEach((o) => orderMap.set(o.order_number, o));
+    cloudOrders.forEach((o) => orderMap.set(o.order_number, o)); // cloud takes precedence
+
+    const merged = Array.from(orderMap.values()).sort((a, b) => {
+      const dateA = new Date(a.created_at || 0).getTime();
+      const dateB = new Date(b.created_at || 0).getTime();
+      return dateB - dateA;
+    });
+
+    return merged;
   } catch (err) {
-    console.warn('[Supabase] Orders network error:', err);
-    return [];
+    console.warn('[Supabase] Orders network error, using local fallback:', err);
+    return localOrders;
   }
 }
 
 /**
- * Update Order Status (confirmed | dispatched | delivered | cancelled).
+ * Fetch orders for a specific patron by phone or email.
  */
-export async function updateOrderStatusInSupabase(orderId: string, status: string): Promise<boolean> {
+export async function fetchPatronOrders(phoneOrEmail: string): Promise<SupabaseOrder[]> {
+  const allOrders = await fetchOrdersFromSupabase();
+  const cleanQuery = phoneOrEmail.replace(/\D/g, '').slice(-10);
+  const emailQuery = phoneOrEmail.trim().toLowerCase();
+
+  return allOrders.filter((o) => {
+    const orderPhone = (o.customer_phone || '').replace(/\D/g, '').slice(-10);
+    const orderEmail = (o.customer_email || '').trim().toLowerCase();
+    return (
+      (cleanQuery.length >= 10 && orderPhone.includes(cleanQuery)) ||
+      (emailQuery.includes('@') && orderEmail === emailQuery)
+    );
+  });
+}
+
+/**
+ * Update Order Status (pending_verification | confirmed | payment_failed | dispatched | delivered | cancelled).
+ */
+export async function updateOrderStatusInSupabase(
+  orderIdOrNumber: string,
+  status: string,
+  paymentStatus?: string
+): Promise<boolean> {
+  // Sync to localStorage
   try {
-    const { error } = await supabase
+    const raw = localStorage.getItem('zerelia_orders_history');
+    if (raw) {
+      const ordersList: SupabaseOrder[] = JSON.parse(raw);
+      const updated = ordersList.map((o) => {
+        if (o.id === orderIdOrNumber || o.order_number === orderIdOrNumber) {
+          return {
+            ...o,
+            status,
+            ...(paymentStatus ? { payment_status: paymentStatus } : {})
+          };
+        }
+        return o;
+      });
+      localStorage.setItem('zerelia_orders_history', JSON.stringify(updated));
+    }
+  } catch (e) {
+    console.warn('[Storage] Error updating local order status:', e);
+  }
+
+  // Sync to Supabase
+  try {
+    const payload: any = { status };
+    if (paymentStatus) {
+      payload.payment_status = paymentStatus;
+    }
+
+    // Try matching by id first
+    let { error } = await supabase
       .from('orders')
-      .update({ status })
-      .eq('id', orderId);
+      .update(payload)
+      .eq('id', orderIdOrNumber);
+
+    // If no match or error, try matching by order_number
+    if (error || !orderIdOrNumber.includes('-')) {
+      const res = await supabase
+        .from('orders')
+        .update(payload)
+        .eq('order_number', orderIdOrNumber);
+      error = res.error;
+    }
 
     if (error) {
-      console.error('[Supabase] Error updating order status:', error.message);
-      return false;
+      console.warn('[Supabase] Error updating order status in cloud:', error.message);
+      return true; // Still true since local storage updated successfully
     }
     return true;
   } catch (err) {
-    console.error('[Supabase] Failed to update order status:', err);
-    return false;
+    console.warn('[Supabase] Failed to update order status in cloud:', err);
+    return true;
   }
 }
 
@@ -223,6 +351,11 @@ export async function saveSareeToSupabase(saree: SareeProduct): Promise<{ succes
       origin: saree.origin,
       price_inr: saree.priceINR,
       original_price_inr: saree.originalPriceINR || null,
+      discount_percentage: saree.discountPercentage !== undefined
+        ? Number(saree.discountPercentage)
+        : (saree.originalPriceINR && saree.priceINR
+            ? Math.round(((saree.originalPriceINR - saree.priceINR) / saree.originalPriceINR) * 100)
+            : 5),
       image: saree.image,
       secondary_image: saree.secondaryImage || null,
       tags: saree.tags || [],

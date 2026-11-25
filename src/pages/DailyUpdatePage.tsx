@@ -486,7 +486,7 @@ export const DailyUpdatePage: React.FC<DailyUpdatePageProps> = ({
                             {formatPrice(saree.originalPriceINR, currentCurrency)}
                           </span>
                           <span className="font-sans text-[10.5px] sm:text-xs font-semibold text-[#0A1535] tracking-tight shrink-0">
-                            ({Math.round(((saree.originalPriceINR - saree.priceINR) / saree.originalPriceINR) * 100)}% OFF)
+                            ({saree.discountPercentage || 5}% OFF)
                           </span>
                         </>
                       )}

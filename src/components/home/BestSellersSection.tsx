@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { ArrowRight, Sparkles, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ArrowRight, Sparkles, Heart } from 'lucide-react';
 import { SareeProduct, CurrencyCode } from '../../types';
 import { formatPrice } from '../../data/sareesData';
 
@@ -21,73 +21,83 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
   onToggleWishlist,
 }) => {
   const sliderRef = useRef<HTMLDivElement>(null);
+  const [activePageIndex, setActivePageIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Top 4 Bestselling Royal Sarees
-  const topSarees = sarees.filter((s) => s.isBestseller).slice(0, 4);
-  const displaySarees = topSarees.length >= 4 ? topSarees : sarees.slice(0, 4);
+  // Top 8 Bestselling Royal Sarees (4 clean pairs for mobile 2-per-row auto-scrolling)
+  const topSarees = sarees.filter((s) => s.isBestseller);
+  const displaySarees = topSarees.length >= 8 ? topSarees.slice(0, 8) : sarees.slice(0, 8);
+  const totalPages = Math.ceil(displaySarees.length / 2);
 
-  const scrollSlider = (direction: 'prev' | 'next') => {
+  // Auto-scrolling effect: smoothly slides to next pair every 3.5 seconds on mobile
+  useEffect(() => {
+    if (isPaused) return;
+
+    const interval = setInterval(() => {
+      if (!sliderRef.current) return;
+      const container = sliderRef.current;
+      const maxScroll = container.scrollWidth - container.clientWidth - 15;
+
+      if (container.scrollLeft >= maxScroll) {
+        container.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        container.scrollBy({ left: container.clientWidth, behavior: 'smooth' });
+      }
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [isPaused]);
+
+  // Update active dot when user scrolls or auto-scroll advances
+  const handleScroll = () => {
     if (sliderRef.current) {
-      const scrollAmount = sliderRef.current.clientWidth * 0.95;
-      sliderRef.current.scrollBy({
-        left: direction === 'next' ? scrollAmount : -scrollAmount,
-        behavior: 'smooth',
-      });
+      const scrollLeft = sliderRef.current.scrollLeft;
+      const pageWidth = sliderRef.current.clientWidth || 1;
+      const pageIndex = Math.round(scrollLeft / pageWidth);
+      setActivePageIndex(Math.min(Math.max(pageIndex, 0), totalPages - 1));
     }
   };
 
   return (
-    <section id="bestsellers" className="py-6 sm:py-9 lg:py-14 bg-[#F8F5EF] text-[#0A1535] border-t border-[#0A1535]/8">
-      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8">
-        
+    <section id="bestsellers" className="py-6 sm:py-9 lg:py-14 bg-[#F8F5EF] text-[#0A1535] border-t border-[#0A1535]/8 overflow-hidden">
+      <div className="max-w-[1360px] mx-auto px-3.5 sm:px-6 lg:px-8">
+
         {/* Luxury Section Header */}
-        <div className="flex items-end justify-between gap-4 mb-3 sm:mb-6">
-          <div>
-            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.24em] text-[#C9A34A] font-semibold mb-1.5">
-              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C9A34A]" />
-              <span>Patron Favorites · Handwoven Mastery</span>
+        <div className="flex items-end justify-between gap-2 sm:gap-4 mb-4 sm:mb-6">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-[9px] sm:text-[10.5px] uppercase tracking-[0.2em] sm:tracking-[0.24em] text-[#C9A34A] font-semibold mb-1 truncate">
+              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C9A34A] shrink-0" />
+              <span className="truncate">Patron Favorites · Handwoven Mastery</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-normal text-[#0A1535] tracking-tight">
               Best Sellers
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Mobile navigation buttons for single row */}
-            <div className="flex sm:hidden items-center gap-1">
-              <button
-                type="button"
-                onClick={() => scrollSlider('prev')}
-                className="w-6 h-6 rounded-full border border-[#C9A34A]/40 flex items-center justify-center text-[#0A1535] active:bg-[#C9A34A]/20 transition-all cursor-pointer"
-                aria-label="Previous best sellers"
-              >
-                <ChevronLeft className="w-3.5 h-3.5 text-[#C9A34A]" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollSlider('next')}
-                className="w-6 h-6 rounded-full border border-[#C9A34A]/40 flex items-center justify-center text-[#0A1535] active:bg-[#C9A34A]/20 transition-all cursor-pointer"
-                aria-label="Next best sellers"
-              >
-                <ChevronRight className="w-3.5 h-3.5 text-[#C9A34A]" />
-              </button>
-            </div>
-
+          <div className="shrink-0">
+            {/* Arrows removed; pristine single-line VIEW ALL button */}
             <button
               type="button"
               onClick={onViewAll}
-              className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-[#C9A34A] hover:text-[#0A1535] transition-colors cursor-pointer font-medium pb-0.5"
+              className="group inline-flex items-center gap-1.5 text-[11px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#C9A34A] hover:text-[#0A1535] transition-colors cursor-pointer font-bold pb-0.5 whitespace-nowrap"
             >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              <span className="whitespace-nowrap">VIEW ALL</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
           </div>
         </div>
 
-        {/* Single Row: 2 Items visible per mobile view, 4 on Desktop */}
+        {/* Track: Exactly 2 Items per Mobile View (Auto-Scrolling) / 4 on Desktop */}
         <div
           ref={sliderRef}
-          className="flex sm:grid sm:grid-cols-4 overflow-x-auto sm:overflow-visible gap-3 sm:gap-6 lg:gap-8 pb-3 sm:pb-0 px-1 sm:px-0 -mx-1 sm:mx-0 snap-x snap-mandatory no-scrollbar"
+          onScroll={handleScroll}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => {
+            setTimeout(() => setIsPaused(false), 2500);
+          }}
+          className="flex sm:grid sm:grid-cols-4 overflow-x-auto sm:overflow-visible gap-3 sm:gap-6 lg:gap-8 pb-2 sm:pb-0 snap-x snap-mandatory scroll-smooth no-scrollbar"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           {displaySarees.map((saree) => {
@@ -121,9 +131,8 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
                       className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-[#0A1535] backdrop-blur-xs flex items-center justify-center transition-all hover:scale-105 cursor-pointer shadow-xs"
                     >
                       <Heart
-                        className={`w-3.5 h-3.5 transition-colors ${
-                          isWishlisted ? 'fill-[#C9A34A] text-[#C9A34A]' : 'text-[#0A1535]/70'
-                        }`}
+                        className={`w-3.5 h-3.5 transition-colors ${isWishlisted ? 'fill-[#C9A34A] text-[#C9A34A]' : 'text-[#0A1535]/70'
+                          }`}
                       />
                     </button>
                   )}
@@ -141,7 +150,7 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
                     {saree.name}
                   </h3>
 
-                  {/* Bottom Row: Pure Luxury Price Display - Single Line with Royal Navy Discount */}
+                  {/* Bottom Row: Pure Luxury Price Display */}
                   <div className="mt-auto flex flex-nowrap items-baseline gap-1.5 whitespace-nowrap overflow-hidden">
                     <span className="font-sans text-sm sm:text-base font-bold text-[#0A1535] tracking-tight shrink-0">
                       {formatPrice(saree.priceINR, currentCurrency)}
@@ -152,7 +161,7 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
                           {formatPrice(saree.originalPriceINR, currentCurrency)}
                         </span>
                         <span className="font-sans text-[10.5px] sm:text-xs font-semibold text-[#0A1535] tracking-tight shrink-0">
-                          ({Math.round(((saree.originalPriceINR - saree.priceINR) / saree.originalPriceINR) * 100)}% OFF)
+                          ({saree.discountPercentage || 5}% OFF)
                         </span>
                       </>
                     )}
@@ -163,11 +172,25 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
           })}
         </div>
 
-        {/* Mobile Swipe Hint */}
-        <div className="sm:hidden flex items-center justify-center gap-1 mt-2">
-          <span className="text-[9.5px] uppercase tracking-widest text-[#C9A34A] font-semibold">
-            ‹ Swipe In Single Row ›
-          </span>
+        {/* Mobile Page Indicator Dots */}
+        <div className="flex sm:hidden items-center justify-center gap-1.5 mt-3">
+          {Array.from({ length: totalPages }).map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                if (sliderRef.current) {
+                  sliderRef.current.scrollTo({
+                    left: idx * sliderRef.current.clientWidth,
+                    behavior: 'smooth',
+                  });
+                }
+              }}
+              className={`h-1.5 rounded-full transition-all duration-300 ${activePageIndex === idx ? 'w-5 bg-[#C9A34A]' : 'w-1.5 bg-[#0A1535]/20'
+                }`}
+              aria-label={`Go to slide ${idx + 1}`}
+            />
+          ))}
         </div>
 
       </div>

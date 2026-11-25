@@ -241,7 +241,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       {formatDisplayPrice(saree.originalPriceINR, currentCurrency)}
                     </span>
                     <span className="font-sans text-sm font-semibold text-[#0A1535] tracking-tight">
-                      ({Math.round(((saree.originalPriceINR - saree.priceINR) / saree.originalPriceINR) * 100)}% OFF)
+                      ({saree.discountPercentage || 5}% OFF)
                     </span>
                   </>
                 )}
@@ -504,7 +504,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           {formatPrice(item.originalPriceINR, currentCurrency)}
                         </span>
                         <span className="font-sans text-[10.5px] sm:text-xs font-semibold text-[#0A1535] tracking-tight shrink-0">
-                          ({Math.round(((item.originalPriceINR - item.priceINR) / item.originalPriceINR) * 100)}% OFF)
+                          ({item.discountPercentage || 5}% OFF)
                         </span>
                       </>
                     )}

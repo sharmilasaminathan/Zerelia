@@ -31,7 +31,12 @@ import {
   Unlock,
   KeyRound,
   LogOut,
-  EyeOff
+  EyeOff,
+  MessageCircle,
+  ImageIcon,
+  ZoomIn,
+  CheckCircle,
+  XCircle,
 } from 'lucide-react';
 import { SareeProduct, CategoryItem, SareeCategory } from '../types';
 import {
@@ -117,6 +122,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [orders, setOrders] = useState<SupabaseOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<SupabaseOrder | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   // Inquiries State
   const [inquiries, setInquiries] = useState<any[]>([]);
@@ -175,8 +181,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     name: '',
     category: 'Fusion Semi Kanchi Silk' as SareeCategory,
     origin: 'Kanchipuram, Tamil Nadu',
-    priceINR: 1299,
-    originalPriceINR: 1799,
+    originalPriceINR: 1000,
+    discountPercentage: 5,
+    priceINR: 950,
     image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
     secondaryImage: '',
     fabric: 'Pure Semi Kanchi Silk',
@@ -188,6 +195,36 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     isNewArrival: false,
     weaveTimeHours: 120
   });
+
+  const handleOriginalPriceChange = (originalPrice: number) => {
+    const discount = sareeForm.discountPercentage ?? 5;
+    const actualPrice = Math.round(originalPrice - (originalPrice * discount) / 100);
+    setSareeForm((prev) => ({
+      ...prev,
+      originalPriceINR: originalPrice,
+      priceINR: actualPrice,
+    }));
+  };
+
+  const handleDiscountChange = (discount: number) => {
+    const originalPrice = sareeForm.originalPriceINR || 1000;
+    const actualPrice = Math.round(originalPrice - (originalPrice * discount) / 100);
+    setSareeForm((prev) => ({
+      ...prev,
+      discountPercentage: discount,
+      priceINR: actualPrice,
+    }));
+  };
+
+  const handleActualPriceChange = (actualPrice: number) => {
+    const originalPrice = sareeForm.originalPriceINR || 1000;
+    const discount = originalPrice > 0 ? Math.round(((originalPrice - actualPrice) / originalPrice) * 100) : 0;
+    setSareeForm((prev) => ({
+      ...prev,
+      priceINR: actualPrice,
+      discountPercentage: Math.max(discount, 0),
+    }));
+  };
 
   // Form State for Category
   const [categoryForm, setCategoryForm] = useState({
@@ -205,8 +242,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       name: '',
       category: categories[0]?.name as SareeCategory || 'Fusion Semi Kanchi Silk',
       origin: 'Kanchipuram, Tamil Nadu',
-      priceINR: 1299,
-      originalPriceINR: 1799,
+      originalPriceINR: 1000,
+      discountPercentage: 5,
+      priceINR: 950,
       image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=80',
       secondaryImage: '',
       fabric: 'Pure Semi Kanchi Silk',
@@ -256,12 +294,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const handleOpenEditSaree = (saree: SareeProduct) => {
     setEditingSaree(saree);
+    const origPrice = saree.originalPriceINR || 1000;
+    const actPrice = saree.priceINR || 950;
+    const discount = saree.discountPercentage !== undefined
+      ? saree.discountPercentage
+      : (origPrice > 0 ? Math.round(((origPrice - actPrice) / origPrice) * 100) : 5);
+
     setSareeForm({
       name: saree.name,
       category: saree.category,
       origin: saree.origin,
-      priceINR: saree.priceINR,
-      originalPriceINR: saree.originalPriceINR || Math.round(saree.priceINR * 1.35),
+      originalPriceINR: origPrice,
+      discountPercentage: discount,
+      priceINR: actPrice,
       image: saree.image,
       secondaryImage: saree.secondaryImage || '',
       fabric: saree.fabric,
@@ -299,7 +344,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       category: sareeForm.category,
       origin: sareeForm.origin.trim(),
       priceINR: Number(sareeForm.priceINR),
-      originalPriceINR: Number(sareeForm.originalPriceINR),
+      originalPriceINR: Number(sareeForm.originalPriceINR) || 1000,
+      discountPercentage: Number(sareeForm.discountPercentage) ?? 5,
       image: sareeForm.image.trim(),
       secondaryImage: sareeForm.secondaryImage.trim() || undefined,
       tags: tags,
@@ -355,14 +401,33 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     await saveSareeToSupabase(updatedSaree);
   };
 
-  const handleUpdateOrderStatus = async (orderId: string, newStatus: string) => {
-    const updated = orders.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o));
+  const handleUpdateOrderStatus = async (
+    orderIdOrNumber: string,
+    newStatus: string,
+    newPaymentStatus?: string
+  ) => {
+    const updated = orders.map((o) =>
+      o.id === orderIdOrNumber || o.order_number === orderIdOrNumber
+        ? {
+            ...o,
+            status: newStatus,
+            ...(newPaymentStatus ? { payment_status: newPaymentStatus } : {})
+          }
+        : o
+    );
     setOrders(updated);
-    if (selectedOrder && selectedOrder.id === orderId) {
-      setSelectedOrder({ ...selectedOrder, status: newStatus });
+    if (
+      selectedOrder &&
+      (selectedOrder.id === orderIdOrNumber || selectedOrder.order_number === orderIdOrNumber)
+    ) {
+      setSelectedOrder({
+        ...selectedOrder,
+        status: newStatus,
+        ...(newPaymentStatus ? { payment_status: newPaymentStatus } : {})
+      });
     }
-    showNotification(`Order status updated to "${newStatus.toUpperCase()}".`);
-    await updateOrderStatusInSupabase(orderId, newStatus);
+    showNotification(`Order status updated to "${newStatus.replace('_', ' ').toUpperCase()}".`);
+    await updateOrderStatusInSupabase(orderIdOrNumber, newStatus, newPaymentStatus);
   };
 
   // Sarees grouped into Daily Drops vs Main Catalog
@@ -952,14 +1017,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             </td>
 
                             <td className="py-3 px-4">
-                              <div className="font-bold text-[#FDFBF7] text-xs">
+                              <div className="font-bold text-emerald-400 text-xs">
                                 ₹{saree.priceINR.toLocaleString('en-IN')}
+                                <span className="text-[9px] text-emerald-400/80 font-normal ml-1">Actual</span>
                               </div>
                               {saree.originalPriceINR && (
                                 <div className="text-[10px] text-[#D9D4C8]/50 line-through">
                                   ₹{saree.originalPriceINR.toLocaleString('en-IN')}
                                 </div>
                               )}
+                              <div className="text-[10px] text-[#C9A34A] font-semibold">
+                                ({saree.discountPercentage || 5}% OFF)
+                              </div>
                             </td>
 
                             <td className="py-3 px-4">
@@ -1136,8 +1205,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               </span>
                             </td>
 
-                            <td className="py-3 px-4 font-bold text-[#FDFBF7]">
-                              ₹{(saree.priceINR ?? (saree as any).price ?? 0).toLocaleString('en-IN')}
+                            <td className="py-3 px-4">
+                              <div className="font-bold text-emerald-400 text-xs">
+                                ₹{(saree.priceINR ?? (saree as any).price ?? 0).toLocaleString('en-IN')}
+                                <span className="text-[9px] text-emerald-400/80 font-normal ml-1">Actual</span>
+                              </div>
+                              {saree.originalPriceINR && (
+                                <div className="text-[10px] text-[#D9D4C8]/50 line-through">
+                                  ₹{saree.originalPriceINR.toLocaleString('en-IN')}
+                                </div>
+                              )}
+                              <div className="text-[10px] text-[#C9A34A] font-semibold">
+                                ({saree.discountPercentage || 5}% OFF)
+                              </div>
                             </td>
 
                             <td className="py-3 px-4 text-[11px]">
@@ -1316,13 +1396,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               <div className="text-xs text-emerald-400 font-medium">
                                 {order.payment_method}
                               </div>
-                              {order.utr_number ? (
-                                <div className="text-[10px] font-mono text-[#E2C98A] mt-0.5 flex items-center gap-1">
-                                  <span>UTR: {order.utr_number}</span>
-                                </div>
-                              ) : (
-                                <div className="text-[10px] text-[#D9D4C8]/50">No UTR</div>
-                              )}
+                              <div className="space-y-1 mt-1">
+                                {order.utr_number ? (
+                                  <div className="text-[10px] font-mono text-[#E2C98A] flex items-center gap-1">
+                                    <span>UTR: {order.utr_number}</span>
+                                  </div>
+                                ) : null}
+                                {order.payment_screenshot ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewImage(order.payment_screenshot!)}
+                                    className="inline-flex items-center gap-1 text-[10px] text-[#C9A34A] hover:underline bg-[#C9A34A]/10 px-1.5 py-0.5 rounded border border-[#C9A34A]/30 cursor-pointer"
+                                  >
+                                    <ImageIcon className="w-3 h-3 text-[#C9A34A]" />
+                                    <span>View Screenshot</span>
+                                  </button>
+                                ) : null}
+                                {!order.utr_number && !order.payment_screenshot && (
+                                  <div className="text-[10px] text-[#D9D4C8]/40">No Proof</div>
+                                )}
+                              </div>
                             </td>
 
                             <td className="py-3 px-4">
@@ -1333,19 +1426,31 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                             <td className="py-3 px-4">
                               <select
-                                value={order.status || 'confirmed'}
-                                onChange={(e) => handleUpdateOrderStatus(order.id!, e.target.value)}
+                                value={order.status || 'pending_verification'}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  const paymentStatus = val === 'confirmed' ? 'paid' : val === 'payment_failed' ? 'failed' : 'under_review';
+                                  handleUpdateOrderStatus(order.id || order.order_number, val, paymentStatus);
+                                }}
                                 className={`text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-[#060D20] border cursor-pointer ${
-                                  order.status === 'delivered'
+                                  order.status === 'confirmed'
+                                    ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
+                                    : order.status === 'pending_verification'
+                                    ? 'text-amber-400 border-amber-400/50 bg-amber-500/10'
+                                    : order.status === 'payment_failed'
+                                    ? 'text-rose-400 border-rose-500/50 bg-rose-500/10'
+                                    : order.status === 'delivered'
                                     ? 'text-emerald-400 border-emerald-500/40'
                                     : order.status === 'dispatched'
                                     ? 'text-blue-400 border-blue-500/40'
                                     : 'text-[#C9A34A] border-[#C9A34A]/40'
                                 }`}
                               >
-                                <option value="confirmed">Confirmed</option>
-                                <option value="dispatched">Dispatched</option>
-                                <option value="delivered">Delivered</option>
+                                <option value="pending_verification">⏳ Pending Verification</option>
+                                <option value="confirmed">✓ Confirmed (Approved)</option>
+                                <option value="payment_failed">✕ Payment Failed (Reject)</option>
+                                <option value="dispatched">🚚 Dispatched</option>
+                                <option value="delivered">🎁 Delivered</option>
                                 <option value="cancelled">Cancelled</option>
                               </select>
                             </td>
@@ -1636,39 +1741,70 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </div>
               </div>
 
-              {/* Price & Original Price (₹500 to ₹2,000 constraint) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#C9A34A] uppercase tracking-wider mb-1">
-                    Selling Price (₹) (Allowed: ₹500 – ₹2,000) *
-                  </label>
-                  <input
-                    type="number"
-                    min="500"
-                    max="2000"
-                    required
-                    value={sareeForm.priceINR}
-                    onChange={(e) => setSareeForm({ ...sareeForm, priceINR: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#060D20] text-xs text-[#FDFBF7] border border-[#C9A34A]/30 focus:outline-none focus:border-[#C9A34A]"
-                  />
-                  <span className="text-[10px] text-[#C9A34A]/70 mt-0.5 block">
-                    Luxury price range strictly enforced.
+              {/* Pricing Suite: Original Price, Discount %, and Actual Price */}
+              <div className="p-3.5 rounded-xl bg-[#060D20] border border-[#C9A34A]/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#C9A34A] uppercase tracking-wider">
+                    Pricing & Discount Structure
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-semibold">
+                    ({sareeForm.discountPercentage || 5}% OFF)
                   </span>
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#C9A34A] uppercase tracking-wider mb-1">
-                    Original Price (₹) (For Discount strike)
-                  </label>
-                  <input
-                    type="number"
-                    min="500"
-                    value={sareeForm.originalPriceINR}
-                    onChange={(e) =>
-                      setSareeForm({ ...sareeForm, originalPriceINR: Number(e.target.value) })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#060D20] text-xs text-[#FDFBF7] border border-[#C9A34A]/30 focus:outline-none focus:border-[#C9A34A]"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#D9D4C8] uppercase tracking-wider mb-1">
+                      Original Price (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      min="500"
+                      required
+                      value={sareeForm.originalPriceINR}
+                      onChange={(e) => handleOriginalPriceChange(Number(e.target.value))}
+                      placeholder="e.g. 1000"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0A1535] text-xs font-bold text-[#FDFBF7] border border-[#C9A34A]/30 focus:outline-none focus:border-[#C9A34A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#D9D4C8] uppercase tracking-wider mb-1">
+                      Discount (%) *
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="90"
+                      required
+                      value={sareeForm.discountPercentage}
+                      onChange={(e) => handleDiscountChange(Number(e.target.value))}
+                      placeholder="e.g. 5"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0A1535] text-xs font-bold text-[#E2C98A] border border-[#C9A34A]/30 focus:outline-none focus:border-[#C9A34A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#C9A34A] uppercase tracking-wider mb-1">
+                      Actual Price (₹) (₹500–₹2,000) *
+                    </label>
+                    <input
+                      type="number"
+                      min="500"
+                      max="2000"
+                      required
+                      value={sareeForm.priceINR}
+                      onChange={(e) => handleActualPriceChange(Number(e.target.value))}
+                      placeholder="e.g. 950"
+                      className="w-full px-3 py-2 rounded-lg bg-[#0A1535] text-xs font-bold text-emerald-400 border border-emerald-500/40 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-[10px] text-[#D9D4C8]/70 pt-1 border-t border-[#C9A34A]/15 font-mono">
+                  <span>Formula: ₹{sareeForm.originalPriceINR || 0} (Original)</span>
+                  <span>- {sareeForm.discountPercentage || 0}%</span>
+                  <span className="text-emerald-400 font-bold">= ₹{sareeForm.priceINR || 0} (Actual Price)</span>
                 </div>
               </div>
 
@@ -1852,26 +1988,108 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </div>
 
               {/* Payment Details */}
-              <div className="p-3.5 rounded-lg bg-[#060D20] border border-[#C9A34A]/20 space-y-1.5">
-                <div className="text-[10px] text-[#C9A34A] uppercase font-semibold">
-                  Payment Verification
+              <div className="p-3.5 rounded-lg bg-[#060D20] border border-[#C9A34A]/20 space-y-2.5">
+                <div className="text-[10px] text-[#C9A34A] uppercase font-semibold flex items-center justify-between">
+                  <span>Payment Verification</span>
+                  <span className={`px-2 py-0.5 rounded text-[9.5px] font-bold uppercase ${
+                    selectedOrder.status === 'confirmed'
+                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                      : selectedOrder.status === 'pending_verification'
+                      ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      : selectedOrder.status === 'payment_failed'
+                      ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                      : 'bg-[#C9A34A]/20 text-[#C9A34A]'
+                  }`}>
+                    {selectedOrder.status?.replace('_', ' ')}
+                  </span>
                 </div>
+
                 <div className="flex items-center justify-between">
                   <span className="text-[#D9D4C8]/70">Method:</span>
                   <span className="text-emerald-400 font-bold">{selectedOrder.payment_method}</span>
                 </div>
+
                 {selectedOrder.utr_number && (
                   <div className="flex items-center justify-between pt-1 border-t border-[#C9A34A]/10">
-                    <span className="text-[#D9D4C8]/70">Bank UTR / Transaction ID:</span>
-                    <span className="font-mono text-[#E2C98A] font-bold">{selectedOrder.utr_number}</span>
+                    <span className="text-[#D9D4C8]/70">Bank UTR / Ref ID:</span>
+                    <span className="font-mono text-[#E2C98A] font-bold bg-[#0A1535] px-2 py-0.5 rounded border border-[#C9A34A]/20">
+                      {selectedOrder.utr_number}
+                    </span>
                   </div>
                 )}
-                <div className="flex items-center justify-between pt-1 border-t border-[#C9A34A]/10">
-                  <span className="text-[#D9D4C8]/70">Status:</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#C9A34A]/20 text-[#C9A34A]">
-                    {selectedOrder.status}
+
+                {selectedOrder.payment_screenshot && (
+                  <div className="pt-2 border-t border-[#C9A34A]/10 space-y-1.5">
+                    <span className="text-[#D9D4C8]/70 text-[11px] block">Uploaded Payment Screenshot:</span>
+                    <div className="flex items-center gap-3 bg-[#0A1535] p-2 rounded-lg border border-[#C9A34A]/20">
+                      <div className="w-14 h-16 rounded overflow-hidden bg-black/40 shrink-0 border border-[#C9A34A]/30">
+                        <img
+                          src={selectedOrder.payment_screenshot}
+                          alt="Screenshot Proof"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[11px] font-semibold text-[#FDFBF7]">UPI Transaction Receipt</p>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewImage(selectedOrder.payment_screenshot!)}
+                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#C9A34A] hover:underline bg-[#C9A34A]/10 px-2 py-1 rounded cursor-pointer"
+                        >
+                          <ZoomIn className="w-3.5 h-3.5" />
+                          <span>View Full Screenshot</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Admin Verification Decision Buttons */}
+                <div className="pt-2 border-t border-[#C9A34A]/15 space-y-2">
+                  <span className="text-[10px] text-[#C9A34A] uppercase font-bold tracking-wider block">
+                    Admin Verification Decision
                   </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateOrderStatus(selectedOrder.id || selectedOrder.order_number, 'confirmed', 'paid')}
+                      className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm ${
+                        selectedOrder.status === 'confirmed'
+                          ? 'bg-emerald-600 text-white ring-2 ring-emerald-400'
+                          : 'bg-emerald-700/80 hover:bg-emerald-600 text-white'
+                      }`}
+                    >
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      <span>✓ Confirm Order</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateOrderStatus(selectedOrder.id || selectedOrder.order_number, 'payment_failed', 'failed')}
+                      className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm ${
+                        selectedOrder.status === 'payment_failed'
+                          ? 'bg-rose-600 text-white ring-2 ring-rose-400'
+                          : 'bg-rose-700/80 hover:bg-rose-600 text-white'
+                      }`}
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                      <span>✕ Payment Failed</span>
+                    </button>
+                  </div>
                 </div>
+
+                {/* WhatsApp Status Alert */}
+                {selectedOrder.status === 'payment_failed' && (
+                  <div className="p-2.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[11px] space-y-1.5">
+                    <p className="font-semibold flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
+                      <span>Payment Failed Alert</span>
+                    </p>
+                    <p className="text-[10.5px] text-[#D9D4C8]/70">
+                      Payment could not be verified. Click below to contact patron on WhatsApp and request proof.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Items List */}
@@ -1911,14 +2129,31 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </div>
 
             <div className="pt-4 border-t border-[#C9A34A]/25 flex items-center justify-between gap-3">
-              <a
-                href={`https://wa.me/${selectedOrder.customer_phone.replace(/[^0-9]/g, '')}?text=Namaste%20${encodeURIComponent(selectedOrder.customer_name)},%20ZERELIA%20Royal%20Silk%20is%20updating%20you%20on%20Order%20${selectedOrder.order_number}.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-lg bg-[#25D366] text-white font-bold text-xs flex items-center gap-1.5"
-              >
-                <span>Notify Customer</span>
-              </a>
+              {selectedOrder.status === 'payment_failed' ? (
+                <a
+                  href={`https://wa.me/${selectedOrder.customer_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                    `Namaste ${selectedOrder.customer_name}, this is ZERÈLIA Royal Silk Atelier regarding Order #${selectedOrder.order_number} (₹${selectedOrder.total_amount_inr?.toLocaleString('en-IN')}). We could not verify your payment proof. Kindly reply here with your payment screenshot or UPI UTR so we can confirm your order. Thank you!`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-lg bg-[#25D366] text-white font-bold text-xs flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 fill-white" />
+                  <span>Connect on WhatsApp (Payment Issue)</span>
+                </a>
+              ) : (
+                <a
+                  href={`https://wa.me/${selectedOrder.customer_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                    `Namaste ${selectedOrder.customer_name}, this is ZERÈLIA Royal Silk Atelier. Your payment for Order #${selectedOrder.order_number} has been verified and confirmed! Your saree is being prepared for air express dispatch.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-lg bg-[#25D366] text-white font-bold text-xs flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 fill-white" />
+                  <span>Notify Patron on WhatsApp</span>
+                </a>
+              )}
 
               <button
                 onClick={() => window.print()}
@@ -1927,6 +2162,34 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print Invoice</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FULLSCREEN SCREENSHOT PREVIEW MODAL */}
+      {previewImage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn">
+          <div className="relative max-w-2xl w-full max-h-[90vh] bg-[#0A1535] rounded-2xl border border-[#C9A34A]/40 p-4 flex flex-col items-center shadow-2xl">
+            <div className="w-full flex items-center justify-between pb-3 border-b border-[#C9A34A]/20 mb-3">
+              <span className="text-xs font-bold text-[#C9A34A] uppercase tracking-wider flex items-center gap-1.5">
+                <ImageIcon className="w-4 h-4" />
+                <span>Payment Screenshot Proof</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewImage(null)}
+                className="p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-auto max-h-[75vh] w-full flex items-center justify-center rounded-xl bg-black/50 p-2">
+              <img
+                src={previewImage}
+                alt="Payment Screenshot Full Preview"
+                className="max-h-[70vh] max-w-full object-contain rounded-lg"
+              />
             </div>
           </div>
         </div>

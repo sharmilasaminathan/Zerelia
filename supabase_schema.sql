@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS public.sarees (
   origin TEXT NOT NULL,
   price_inr NUMERIC NOT NULL,
   original_price_inr NUMERIC,
+  discount_percentage NUMERIC DEFAULT 5,
   image TEXT NOT NULL,
   secondary_image TEXT,
   tags JSONB DEFAULT '[]'::jsonb,
@@ -59,13 +60,19 @@ CREATE TABLE IF NOT EXISTS public.orders (
   customer_email TEXT,
   shipping_address TEXT NOT NULL,
   payment_method TEXT NOT NULL,
-  payment_status TEXT DEFAULT 'paid',
+  payment_status TEXT DEFAULT 'under_review',
   utr_number TEXT,
+  payment_screenshot TEXT,
   total_amount_inr NUMERIC NOT NULL,
   items JSONB NOT NULL,
-  status TEXT DEFAULT 'confirmed',
+  status TEXT DEFAULT 'pending_verification',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Migration for existing tables:
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_screenshot TEXT;
+ALTER TABLE public.orders ALTER COLUMN payment_status SET DEFAULT 'under_review';
+ALTER TABLE public.orders ALTER COLUMN status SET DEFAULT 'pending_verification';
 
 -- 4. Inquiries Table (வாடிக்கையாளர் வீடியோ ஆலோசனை / உதவி)
 CREATE TABLE IF NOT EXISTS public.inquiries (

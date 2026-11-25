@@ -49,8 +49,9 @@ export interface SareeProduct {
   name: string;
   category: SareeCategory;
   origin: string; // e.g. 'Kanchipuram, Tamil Nadu'
-  priceINR: number;
-  originalPriceINR?: number;
+  priceINR: number; // Actual Selling Price
+  originalPriceINR?: number; // Original Price / MRP
+  discountPercentage?: number; // e.g. 5 for Flat 5% Discount
   image: string;
   secondaryImage?: string;
   tags: string[]; // e.g. ['Silk Mark Certified', 'Real Zari', 'Handloom Heirloom']

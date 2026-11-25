@@ -8,6 +8,7 @@ import { Footer } from './components/layout/Footer';
 // Homepage Editorial Sections
 import { HeroSlider } from './components/home/HeroSlider';
 import { SareeCirclesShowcase } from './components/home/SareeCirclesShowcase';
+import { DailyDropsSection } from './components/home/DailyDropsSection';
 import { BestSellersSection } from './components/home/BestSellersSection';
 import { ArtisanSpotlightSection } from './components/home/ArtisanSpotlightSection';
 import { PreFooterSection } from './components/home/PreFooterSection';
@@ -372,7 +373,33 @@ export default function App() {
               }}
             />
 
-            {/* Best Sellers Section – Visual Layout from Reference */}
+            {/* Exclusive Today's Drop Showcase – Ultra Luxurious Royal Velvet Design */}
+            <DailyDropsSection
+              sarees={sarees}
+              currentCurrency={currentCurrency}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={handleToggleWishlist}
+              onSelectProduct={(saree) => {
+                setSelectedSaree(saree);
+                setCurrentPage('product-detail');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onViewDailyUpdate={() => {
+                setCurrentPage('daily-update');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* Artisan Spotlight — Handcrafted with Heritage */}
+            <ArtisanSpotlightSection
+              onMeetArtisans={() => {
+                setSelectedCategory('All');
+                setCurrentPage('products');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* Best Sellers Section – Moved directly above Stay Connected / PreFooter */}
             <BestSellersSection
               sarees={sarees}
               currentCurrency={currentCurrency}
@@ -390,16 +417,7 @@ export default function App() {
               }}
             />
 
-            {/* Artisan Spotlight — Handcrafted with Heritage */}
-            <ArtisanSpotlightSection
-              onMeetArtisans={() => {
-                setSelectedCategory('All');
-                setCurrentPage('products');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-
-            {/* Top of Footer: Trust Guarantees & Newsletter Subscription Strip */}
+            {/* Top of Footer: Trust Guarantees & Newsletter Subscription Strip (Stay Connected) */}
             <PreFooterSection
               onSubscribe={(email) => showToast(`Subscribed “${email}” to ZERÈLIA Privileges.`)}
             />
@@ -508,6 +526,9 @@ export default function App() {
             onNavigateCart={() => {
               setCurrentPage('cart');
               window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenOrderHistory={() => {
+              setIsProfileOpen(true);
             }}
           />
         ) : (
