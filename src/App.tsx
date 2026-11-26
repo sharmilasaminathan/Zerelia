@@ -663,7 +663,7 @@ export default function App() {
 
       {/* Floating WhatsApp Concierge Button (Positioned safely above bottom nav on mobile) */}
       <a
-        href="https://wa.me/919876543210?text=Namaste%20ZERELIA,%20I%20have%20a%20query%20about%20your%20handloom%20sarees."
+        href="https://wa.me/917904757469?text=Namaste%20ZERELIA,%20I%20have%20a%20query%20about%20your%20handloom%20sarees."
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"

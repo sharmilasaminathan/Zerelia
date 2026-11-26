@@ -25,6 +25,7 @@ import {
   Trash2,
   Clock,
   Eye,
+  Printer,
 } from 'lucide-react';
 import { CartItem, CurrencyCode } from '../types';
 import { formatPrice } from '../data/sareesData';
@@ -49,7 +50,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 }) => {
   // Store Settings (Seller UPI & WhatsApp Details)
   const SELLER_UPI_ID = 'zerelia.atelier@okaxis';
-  const SELLER_WHATSAPP_NUMBER = '919876543210'; // Atelier helpline
+  const SELLER_WHATSAPP_NUMBER = '917904757469'; // Atelier official WhatsApp helpline
 
   // Form State - Auto-prefill patron details from profile sign-in if present
   const [customerName, setCustomerName] = useState<string>(() => {
@@ -235,18 +236,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       status: 'pending_verification'
     });
 
-    // Auto-trigger WhatsApp Order Confirmation Bill directly to customer
-    const itemsSummary = items.map((i) => `• ${i.saree.name} (Qty: ${i.quantity}) - ₹${(i.saree.priceINR * i.quantity).toLocaleString('en-IN')}`).join('\n');
-    const paymentProofText = utrTransactionId.trim() ? `UTR: ${utrTransactionId.trim()}` : 'Payment Screenshot Uploaded';
-    const customerBillMsg = `✨ *ZERÈLIA ROYAL SILK ATELIER* ✨\n*Order Confirmation & Bill Receipt*\n━━━━━━━━━━━━━━━━━━━━\n✦ *Order Reference:* #${newOrderId}\n✦ *Patron Name:* ${customerName.trim() || 'Valued Patron'}\n✦ *Email:* ${cleanEmail}\n✦ *Mobile:* +91 ${cleanPhone}\n\n📦 *Order Summary:*\n${itemsSummary}\n\n💰 *Total Amount:* ₹${finalTotalINR.toLocaleString('en-IN')}\n💳 *Payment Mode:* UPI Prepaid\n🆔 *Proof of Payment:* ${paymentProofText}\n⏳ *Status:* Payment Verification Pending (Atelier Approval)\n\n📍 *Delivery Address:*\n${address.trim()}, ${apartment ? `${apartment.trim()}, ` : ''}${city.trim()}, ${state} - ${pincode.trim()}\n\n━━━━━━━━━━━━━━━━━━━━\n🚚 *Dispatch Status:* Handloom Inspection in Progress\nYour saree is being wrapped in pure cotton muslin inside our signature cedar box with complimentary insured air express dispatch.\n\nThank you for choosing ZERÈLIA Atelier! 🙏`;
-    const customerWaUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(customerBillMsg)}`;
-    
-    try {
-      window.open(customerWaUrl, '_blank');
-    } catch (e) {
-      console.warn('Popup blocked, WhatsApp button visible on screen.');
-    }
-
+    // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -255,18 +245,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     onNavigateHome();
   };
 
-  // Customer's Personal WhatsApp Bill Link
-  const getCustomerWhatsAppBillUrl = () => {
-    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
-    const itemsSummary = items.map((i) => `• ${i.saree.name} (Qty: ${i.quantity}) - ₹${(i.saree.priceINR * i.quantity).toLocaleString('en-IN')}`).join('\n');
-    const billMessage = `✨ *ZERÈLIA ROYAL SILK ATELIER* ✨\n*Order Confirmation & Bill Receipt*\n━━━━━━━━━━━━━━━━━━━━\n✦ *Order Reference:* #${orderId}\n✦ *Patron Name:* ${customerName || 'Valued Patron'}\n✦ *Email:* ${customerEmail}\n✦ *Mobile:* +91 ${cleanPhone}\n\n📦 *Order Summary:*\n${itemsSummary}\n\n💰 *Total Amount:* ₹${finalTotalINR.toLocaleString('en-IN')}\n💳 *Payment Mode:* UPI Prepaid\n🆔 *UTR / Transaction ID:* ${utrTransactionId}\n\n📍 *Delivery Address:*\n${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n\n━━━━━━━━━━━━━━━━━━━━\n🚚 *Dispatch Status:* Handloom Inspection in Progress\nYour saree is being wrapped in pure cotton muslin inside our signature cedar box with complimentary insured air express dispatch.\n\nThank you for choosing ZERÈLIA Atelier! 🙏`;
-    return `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(billMessage)}`;
-  };
-
-  // Atelier Helpline WhatsApp Order Notification Link
+  // Atelier Helpline WhatsApp Order Notification Link (+91 79047 57469)
   const getWhatsAppSyncUrl = () => {
     const itemsSummary = items.map((i) => `${i.saree.name} (x${i.quantity})`).join(', ');
-    const message = `Namaste ZERÈLIA Atelier,\n\nI have placed an order on your boutique website.\n\n✦ Order ID: #${orderId}\n✦ Saree(s): ${itemsSummary}\n✦ Total Amount: ₹${finalTotalINR}\n✦ UPI UTR / Transaction ID: ${utrTransactionId}\n\n✦ Patron Name: ${customerName}\n✦ Email: ${customerEmail}\n✦ Delivery Address: ${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n✦ Mobile: +91 ${phone.replace(/\D/g, '').slice(-10)}\n\nPlease verify payment and confirm dispatch. Thank you!`;
+    const paymentProofText = utrTransactionId.trim() ? `UTR: ${utrTransactionId.trim()}` : (paymentScreenshot ? 'Screenshot Uploaded' : 'UPI Transfer');
+    const message = `Namaste ZERÈLIA Atelier,\n\nI have placed an order on your boutique website.\n\n✦ Order ID: #${orderId}\n✦ Saree(s): ${itemsSummary}\n✦ Total Amount: ₹${finalTotalINR}\n✦ Payment Proof: ${paymentProofText}\n\n✦ Patron Name: ${customerName || 'Valued Patron'}\n✦ Email: ${customerEmail}\n✦ Delivery Address: ${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n✦ Mobile: +91 ${phone.replace(/\D/g, '').slice(-10)}\n\nPlease verify payment and confirm dispatch. Thank you!`;
     return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
 
@@ -332,7 +315,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 onClearCart();
                 onOpenOrderHistory();
               }}
-              className="w-full py-3.5 mb-3 bg-[#0A1535] text-[#C9A34A] border border-[#C9A34A]/40 hover:bg-[#0E1E4A] font-bold text-xs uppercase tracking-widest rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 mb-2.5 bg-[#0A1535] text-[#C9A34A] border border-[#C9A34A]/40 hover:bg-[#0E1E4A] font-bold text-xs uppercase tracking-widest rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
               <Clock className="w-4 h-4 text-[#C9A34A]" />
               <span>Track in Order History</span>
@@ -340,43 +323,38 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </button>
           )}
 
-          {/* WhatsApp Direct Confirmation Options */}
+          {/* Print / Save Receipt Button */}
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="w-full py-2.5 mb-3 bg-[#FDFBF7] text-[#0A1535] border border-[#0A1535]/20 hover:bg-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5 text-[#C9A34A]" />
+            <span>Print / Save Order Invoice</span>
+          </button>
+
+          {/* WhatsApp Direct Connect to Atelier Support Helpline */}
           <div className="mb-6 p-4 bg-[#0A1535]/5 border border-[#C9A34A]/40 rounded-xl text-center space-y-3">
             <div>
               <p className="text-xs text-[#0A1535] font-semibold flex items-center justify-center gap-1.5">
                 <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366]" />
-                <span>WhatsApp Order Receipt &amp; Live Updates</span>
+                <span>Atelier WhatsApp Support (+91 79047 57469)</span>
               </p>
               <p className="text-[11px] text-[#0A1535]/70 mt-1 font-light">
-                Our atelier team will verify your transaction shortly and send instant courier dispatch updates:
+                Need urgent dispatch or want to share your payment proof directly with our team?
               </p>
             </div>
 
-            <div className="space-y-2 pt-1">
-              {/* Button 1: Customer Personal Bill */}
-              <a
-                href={getCustomerWhatsAppBillUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs tracking-wider uppercase rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4 fill-white" />
-                <span>Open Bill Receipt on My WhatsApp (+91 {phone.replace(/\D/g, '').slice(-10)})</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-
-              {/* Button 2: Atelier Helpline */}
-              <a
-                href={getWhatsAppSyncUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 bg-[#0A1535] hover:bg-[#0E1E4A] text-[#C9A34A] border border-[#C9A34A]/40 font-bold text-[11px] tracking-wider uppercase rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>Send Order Copy to Boutique Helpline</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
+            <a
+              href={getWhatsAppSyncUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs tracking-wider uppercase rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4 fill-white" />
+              <span>Chat with Atelier on WhatsApp</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
 
           <button

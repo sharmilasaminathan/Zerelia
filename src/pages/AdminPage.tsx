@@ -2132,7 +2132,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               {selectedOrder.status === 'payment_failed' ? (
                 <a
                   href={`https://wa.me/${selectedOrder.customer_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                    `Namaste ${selectedOrder.customer_name}, this is ZERÈLIA Royal Silk Atelier regarding Order #${selectedOrder.order_number} (₹${selectedOrder.total_amount_inr?.toLocaleString('en-IN')}). We could not verify your payment proof. Kindly reply here with your payment screenshot or UPI UTR so we can confirm your order. Thank you!`
+                    `Namaste ${selectedOrder.customer_name}, this is ZERÈLIA Royal Silk Atelier (+91 79047 57469) regarding Order #${selectedOrder.order_number} (₹${selectedOrder.total_amount_inr?.toLocaleString('en-IN')}). We could not verify your payment proof. Kindly reply here with your valid payment screenshot or UPI UTR so we can confirm your order. Thank you!`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -2144,7 +2144,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               ) : (
                 <a
                   href={`https://wa.me/${selectedOrder.customer_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                    `Namaste ${selectedOrder.customer_name}, this is ZERÈLIA Royal Silk Atelier. Your payment for Order #${selectedOrder.order_number} has been verified and confirmed! Your saree is being prepared for air express dispatch.`
+                    `Namaste ${selectedOrder.customer_name}, this is ZERÈLIA Royal Silk Atelier (+91 79047 57469). Your payment for Order #${selectedOrder.order_number} has been verified and confirmed! Your heirloom saree is being inspected and packed in our signature cedar box for air express dispatch. Thank you for choosing ZERÈLIA Atelier!`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

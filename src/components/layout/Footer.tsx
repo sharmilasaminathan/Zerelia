@@ -95,7 +95,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </h4>
               <ul className="space-y-2.5 text-xs text-[#D9D4C8]/90 font-light">
                 <li>
-                  <a href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer" className="hover:text-[#C9A34A] transition-colors">
+                  <a href="https://wa.me/917904757469" target="_blank" rel="noopener noreferrer" className="hover:text-[#C9A34A] transition-colors">
                     Order on WhatsApp
                   </a>
                 </li>
@@ -131,7 +131,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             
             <div className="space-y-3 text-xs text-[#D9D4C8]/90 font-light">
               <a 
-                href="https://wa.me/919876543210" 
+                href="https://wa.me/917904757469" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="flex items-center gap-2.5 p-2 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all group"
@@ -139,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
                 <div>
                   <p className="text-[10px] text-[#C9A34A] uppercase tracking-wider font-semibold">WhatsApp Atelier</p>
-                  <p className="text-xs font-normal">+91 98765 43210</p>
+                  <p className="text-xs font-normal">+91 79047 57469</p>
                 </div>
               </a>
 

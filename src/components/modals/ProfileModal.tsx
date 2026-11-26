@@ -94,17 +94,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Create WhatsApp Welcome URL
-  const getWelcomeWhatsAppUrl = (rawDigits: string, patronName: string = '') => {
-    const cleanNumber = rawDigits.replace(/\D/g, '').slice(-10);
-    const welcomeMsg = `Namaste ${patronName || 'Patron'}! 🙏✨\n\nWelcome to ZERÈLIA Royal Silk Atelier.\nYour patron account is now verified with +91 ${cleanNumber}.\n\n✦ 100% Handloom Silk Mark Certified Pure Silk\n✦ Complimentary Insured Air Shipping on all orders\n✦ Master Pitloom Weaves from Kanchipuram & Salem\n\nWe look forward to serving you with heirloom sarees woven for generations. For personalized styling or bridal inquiries, reply to this chat anytime!`;
-    return `https://wa.me/91${cleanNumber}?text=${encodeURIComponent(welcomeMsg)}`;
+  // Atelier Support WhatsApp Link (+91 79047 57469)
+  const getAtelierWhatsAppUrl = (patronName: string = '', patronPhone: string = '') => {
+    const text = `Namaste ZERÈLIA Atelier,\n\nI am contacting from my patron account.\nPatron Name: ${patronName || 'Valued Patron'}\nRegistered Mobile: +91 ${patronPhone}\n\nI would like styling assistance / order support for pure handloom silk sarees.`;
+    return `https://wa.me/917904757469?text=${encodeURIComponent(text)}`;
   };
 
-  // WhatsApp link for Payment Issue
+  // WhatsApp link for Payment Issue (+91 79047 57469)
   const getPaymentHelpWhatsAppUrl = (order: SupabaseOrder) => {
     const text = `Namaste ZERÈLIA Atelier,\n\nI am contacting regarding my Order #${order.order_number} (Amount: ₹${order.total_amount_inr?.toLocaleString('en-IN')}).\nThe payment status shows as 'Verification Issue / Failed'.\n\nPatron Name: ${order.customer_name}\nMobile: ${order.customer_phone}\n${order.utr_number ? `Submitted UTR: ${order.utr_number}` : ''}\n\nKindly assist me in verifying my payment. Thank you!`;
-    return `https://wa.me/919876543210?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/917904757469?text=${encodeURIComponent(text)}`;
   };
 
   // Handle Email + Compulsory Mobile Sign-In
@@ -141,14 +140,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
     // Log patron to Supabase
     logPatronLoginToSupabase(`+91 ${cleanPhone}`, `${displayName} (${cleanEmail})`);
-
-    // Auto-trigger WhatsApp Welcome Chat
-    const welcomeUrl = getWelcomeWhatsAppUrl(cleanPhone, displayName);
-    try {
-      window.open(welcomeUrl, '_blank');
-    } catch (e) {
-      console.warn('Popup blocked, WhatsApp button visible on screen.');
-    }
 
     setIsSubmitting(false);
   };
@@ -390,15 +381,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
 
                 <div className="space-y-2 pt-2">
-                  {/* 1-Click WhatsApp Welcome Chat */}
+                  {/* 1-Click WhatsApp Atelier Chat (+91 79047 57469) */}
                   <a
-                    href={getWelcomeWhatsAppUrl(savedPhone, savedName)}
+                    href={getAtelierWhatsAppUrl(savedName, savedPhone)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-2.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                   >
                     <MessageCircle className="w-4 h-4 fill-white" />
-                    <span>Open WhatsApp Atelier Chat</span>
+                    <span>Chat with Atelier on WhatsApp</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
 

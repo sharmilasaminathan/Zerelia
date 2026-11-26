@@ -363,7 +363,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Bottom Atelier Support */}
             <div className="pt-4 border-t border-[#C9A34A]/25">
               <a
-                href="https://wa.me/919876543210?text=Hello%20Zerelia,%20I%20would%20like%20assistance%20with%20pure%20silk%20sarees"
+                href="https://wa.me/917904757469?text=Hello%20Zerelia,%20I%20would%20like%20assistance%20with%20pure%20silk%20sarees"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#C9A34A]/15 hover:bg-[#C9A34A]/25 border border-[#C9A34A]/40 text-[#E2C98A] hover:text-[#F8F5EF] text-xs font-semibold tracking-wide transition-all"
