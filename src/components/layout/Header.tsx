@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, MessageCircle, Sparkles, ChevronRight, Heart, User, ShoppingBag } from 'lucide-react';
+import { Menu, X, MessageCircle, Sparkles, ChevronRight, Heart, User, ShoppingBag, Truck, Package } from 'lucide-react';
 import { ZERELIA_LOGO_BASE64 } from '../../assets/zereliaLogo';
 
 const ANNOUNCEMENTS = [
@@ -322,14 +322,45 @@ export const Header: React.FC<HeaderProps> = ({
                     <ChevronRight className="w-3.5 h-3.5 text-[#C9A34A]/60" />
                   </a>
                 ))}
+
+                {/* Track Order / My Orders prominent mobile menu item */}
+                {onOpenProfile && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      onOpenProfile();
+                    }}
+                    className="w-full mt-2 flex items-center justify-between py-3 px-3 rounded-lg text-xs font-bold tracking-[0.16em] uppercase text-[#C9A34A] bg-[#C9A34A]/15 hover:bg-[#C9A34A]/25 border border-[#C9A34A]/40 transition-all cursor-pointer shadow-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Truck className="w-4 h-4 text-[#C9A34A]" />
+                      <span>Track Order / My Orders</span>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-[#C9A34A]" />
+                  </button>
+                )}
               </nav>
 
               {/* Quick Actions inside Drawer */}
-              <div className="mt-6 pt-4 border-t border-[#C9A34A]/20">
+              <div className="mt-5 pt-4 border-t border-[#C9A34A]/20">
                 <p className="text-[9px] font-bold tracking-[0.2em] text-[#C9A34A] uppercase mb-2.5">
                   Direct Boutique Access
                 </p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-3 gap-1.5 text-xs">
+                  {onOpenProfile && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        onOpenProfile();
+                      }}
+                      className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[10.5px] font-medium"
+                    >
+                      <User className="w-3.5 h-3.5 text-[#C9A34A]" />
+                      <span>Account</span>
+                    </button>
+                  )}
                   {onOpenWishlist && (
                     <button
                       type="button"
@@ -337,7 +368,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMobileMenuOpen(false);
                         onOpenWishlist();
                       }}
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[11px]"
+                      className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[10.5px] font-medium"
                     >
                       <Heart className="w-3.5 h-3.5 text-[#C9A34A]" />
                       <span>Wishlist ({wishlistCount})</span>
@@ -350,7 +381,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMobileMenuOpen(false);
                         onOpenCart();
                       }}
-                      className="flex items-center justify-center gap-1.5 py-2 px-3 rounded bg-[#C9A34A] text-[#0A1535] font-semibold hover:bg-[#D6B779] transition-all text-[11px]"
+                      className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded bg-[#C9A34A] text-[#0A1535] font-semibold hover:bg-[#D6B779] transition-all text-[10.5px]"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>Bag ({cartCount})</span>

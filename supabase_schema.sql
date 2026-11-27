@@ -63,6 +63,12 @@ CREATE TABLE IF NOT EXISTS public.orders (
   payment_status TEXT DEFAULT 'under_review',
   utr_number TEXT,
   payment_screenshot TEXT,
+  courier_name TEXT,
+  tracking_number TEXT,
+  tracking_url TEXT,
+  shipped_date TEXT,
+  estimated_delivery_date TEXT,
+  tracking_history JSONB DEFAULT '[]'::jsonb,
   total_amount_inr NUMERIC NOT NULL,
   items JSONB NOT NULL,
   status TEXT DEFAULT 'pending_verification',
@@ -71,6 +77,12 @@ CREATE TABLE IF NOT EXISTS public.orders (
 
 -- Migration for existing tables:
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_screenshot TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS courier_name TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS tracking_number TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS tracking_url TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipped_date TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS estimated_delivery_date TEXT;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS tracking_history JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE public.orders ALTER COLUMN payment_status SET DEFAULT 'under_review';
 ALTER TABLE public.orders ALTER COLUMN status SET DEFAULT 'pending_verification';
 

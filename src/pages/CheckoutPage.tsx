@@ -102,6 +102,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       setStep1Error('Please enter a valid 10-digit WhatsApp mobile number.');
       return;
     }
+
+    // Immediately remember patron credentials for seamless tracking & session persistence
+    try {
+      localStorage.setItem('zerelia_patron_email', cleanEmail);
+      localStorage.setItem('zerelia_patron_phone', cleanPhone);
+      localStorage.setItem('zerelia_patron_name', customerName.trim());
+    } catch (e) {}
+
     setCurrentStep(2);
   };
 

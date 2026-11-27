@@ -37,19 +37,25 @@ import {
   ZoomIn,
   CheckCircle,
   XCircle,
+  Truck,
+  Send,
+  Navigation,
+  FileText,
 } from 'lucide-react';
 import { SareeProduct, CategoryItem, SareeCategory } from '../types';
 import {
   DEFAULT_CATEGORIES,
   fetchOrdersFromSupabase,
   updateOrderStatusInSupabase,
+  updateOrderShipmentInSupabase,
   saveSareeToSupabase,
   deleteSareeFromSupabase,
   fetchInquiriesFromSupabase,
   updateInquiryStatusInSupabase,
   saveCategoryToSupabase,
   checkSupabaseHealth,
-  SupabaseOrder
+  SupabaseOrder,
+  TrackingHistoryItem
 } from '../lib/supabase';
 import { formatPrice } from '../data/sareesData';
 
@@ -123,6 +129,61 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<SupabaseOrder | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+  // Manual Courier Dispatch State
+  const COURIER_PRESETS = [
+    { name: 'ST Courier', url: 'https://stcourier.com/track' },
+    { name: 'The Professional Couriers', url: 'https://www.tpcindia.com/' },
+    { name: 'India Post Speed Post', url: 'https://www.indiapost.gov.in/_layouts/15/dpt.cpt.tracking/trackconsignment.aspx' },
+    { name: 'DTDC Courier', url: 'https://www.dtdc.in/tracking.asp' },
+    { name: 'Franch Express', url: 'https://www.franchexpress.com/' },
+    { name: 'Shree Maruti Courier', url: 'https://www.shreemaruti.com/track-your-shipment' },
+    { name: 'Delhivery', url: 'https://www.delhivery.com/tracking' },
+    { name: 'Blue Dart', url: 'https://www.bluedart.com/tracking' },
+    { name: 'Other Local Courier', url: '' }
+  ];
+
+  const [courierName, setCourierName] = useState('ST Courier');
+  const [customCourier, setCustomCourier] = useState('');
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [trackingUrl, setTrackingUrl] = useState('https://stcourier.com/track');
+  const [shippedDate, setShippedDate] = useState('');
+  const [estimatedDeliveryDate, setEstimatedDeliveryDate] = useState('');
+  const [isEditingShipment, setIsEditingShipment] = useState(false);
+  const [isSavingShipment, setIsSavingShipment] = useState(false);
+
+  // Manual Tracking Update State
+  const [newEventStatus, setNewEventStatus] = useState<
+    'in_transit' | 'out_for_delivery' | 'delivered' | 'delayed' | 'delivery_attempted' | 'returned_to_sender'
+  >('in_transit');
+  const [newEventLocation, setNewEventLocation] = useState('');
+  const [newEventDescription, setNewEventDescription] = useState('');
+
+  // Sync state whenever selectedOrder changes
+  useEffect(() => {
+    if (selectedOrder) {
+      const existingCourier = selectedOrder.courier_name || 'ST Courier';
+      const isKnownPreset = COURIER_PRESETS.some((p) => p.name === existingCourier);
+      if (isKnownPreset) {
+        setCourierName(existingCourier);
+        setCustomCourier('');
+      } else if (existingCourier) {
+        setCourierName('Other Local Courier');
+        setCustomCourier(existingCourier);
+      } else {
+        setCourierName('ST Courier');
+        setCustomCourier('');
+      }
+
+      setTrackingNumber(selectedOrder.tracking_number || '');
+      setTrackingUrl(selectedOrder.tracking_url || 'https://stcourier.com/track');
+      setShippedDate(selectedOrder.shipped_date || new Date().toISOString().slice(0, 10));
+      setEstimatedDeliveryDate(selectedOrder.estimated_delivery_date || '');
+      setIsEditingShipment(!selectedOrder.tracking_number);
+      setNewEventLocation('');
+      setNewEventDescription('');
+    }
+  }, [selectedOrder]);
 
   // Inquiries State
   const [inquiries, setInquiries] = useState<any[]>([]);
@@ -428,6 +489,96 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     }
     showNotification(`Order status updated to "${newStatus.replace('_', ' ').toUpperCase()}".`);
     await updateOrderStatusInSupabase(orderIdOrNumber, newStatus, newPaymentStatus);
+  };
+
+  const handleSaveShipmentDetails = async () => {
+    if (!selectedOrder) return;
+    if (!trackingNumber.trim()) {
+      showNotification('Please enter a valid Tracking / AWB Consignment number.');
+      return;
+    }
+    const finalCourier =
+      courierName === 'Other Local Courier' ? customCourier.trim() || 'Local Courier' : courierName;
+    setIsSavingShipment(true);
+
+    const isFirstDispatch = !selectedOrder.tracking_number;
+    const nextStatus =
+      selectedOrder.status === 'confirmed' || selectedOrder.status === 'pending_verification'
+        ? 'dispatched'
+        : selectedOrder.status;
+
+    const result = await updateOrderShipmentInSupabase(selectedOrder.id || selectedOrder.order_number, {
+      courier_name: finalCourier,
+      tracking_number: trackingNumber.trim(),
+      tracking_url: trackingUrl.trim() || undefined,
+      shipped_date: shippedDate || new Date().toISOString().slice(0, 10),
+      estimated_delivery_date: estimatedDeliveryDate || undefined,
+      status: nextStatus,
+      new_event: isFirstDispatch
+        ? {
+            status: 'shipped',
+            title: `Handed over to ${finalCourier}`,
+            description: `Parcel booked at local courier office. Tracking / AWB: ${trackingNumber.trim()}`,
+            location: 'Tamil Nadu Atelier Dispatch Office'
+          }
+        : {
+            status: 'shipped',
+            title: `AWB Updated: ${finalCourier}`,
+            description: `Courier Tracking / AWB updated to ${trackingNumber.trim()}`,
+            location: 'Tamil Nadu Atelier Dispatch Office'
+          }
+    });
+
+    if (result.order) {
+      setSelectedOrder(result.order);
+      setOrders(orders.map((o) => (o.order_number === result.order!.order_number ? result.order! : o)));
+    }
+    setIsSavingShipment(false);
+    setIsEditingShipment(false);
+    showNotification('Courier dispatch details updated successfully!');
+  };
+
+  const handleAddTrackingEvent = async () => {
+    if (!selectedOrder) return;
+    if (!newEventStatus) return;
+
+    const statusTitles: Record<string, string> = {
+      in_transit: 'In Transit',
+      out_for_delivery: 'Out for Delivery',
+      delivered: 'Delivered Successfully',
+      delayed: 'Delivery Delayed',
+      delivery_attempted: 'Delivery Attempted',
+      returned_to_sender: 'Returned to Sender'
+    };
+
+    const nextOrderStatus =
+      newEventStatus === 'delivered'
+        ? 'delivered'
+        : newEventStatus === 'out_for_delivery'
+        ? 'out_for_delivery'
+        : newEventStatus === 'in_transit'
+        ? 'dispatched'
+        : selectedOrder.status;
+
+    setIsSavingShipment(true);
+    const result = await updateOrderShipmentInSupabase(selectedOrder.id || selectedOrder.order_number, {
+      status: nextOrderStatus,
+      new_event: {
+        status: newEventStatus,
+        title: statusTitles[newEventStatus] || 'Shipment Progress Update',
+        description: newEventDescription.trim() || undefined,
+        location: newEventLocation.trim() || undefined
+      }
+    });
+
+    if (result.order) {
+      setSelectedOrder(result.order);
+      setOrders(orders.map((o) => (o.order_number === result.order!.order_number ? result.order! : o)));
+    }
+    setNewEventDescription('');
+    setNewEventLocation('');
+    setIsSavingShipment(false);
+    showNotification(`New shipment status "${statusTitles[newEventStatus]}" posted!`);
   };
 
   // Sarees grouped into Daily Drops vs Main Catalog
@@ -1355,6 +1506,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           <th className="py-3 px-4">Order ID & Date</th>
                           <th className="py-3 px-4">Customer Details</th>
                           <th className="py-3 px-4">Items</th>
+                          <th className="py-3 px-4">Courier & AWB</th>
                           <th className="py-3 px-4">Payment & UTR</th>
                           <th className="py-3 px-4">Amount (₹)</th>
                           <th className="py-3 px-4">Status</th>
@@ -1390,6 +1542,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               <div className="text-[10px] text-[#D9D4C8]/50 line-clamp-1">
                                 {order.items?.[0]?.saree?.name || 'Handloom Saree'}
                               </div>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              {order.tracking_number ? (
+                                <div>
+                                  <div className="font-semibold text-xs text-[#FDFBF7] flex items-center gap-1">
+                                    <Truck className="w-3 h-3 text-[#C9A34A]" />
+                                    <span>{order.courier_name || 'Local Courier'}</span>
+                                  </div>
+                                  <div className="font-mono text-[10.5px] text-[#C9A34A] mt-0.5 font-bold">
+                                    {order.tracking_number}
+                                  </div>
+                                  {order.shipped_date && (
+                                    <div className="text-[9.5px] text-[#D9D4C8]/50 mt-0.5">
+                                      {order.shipped_date}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="text-[10px] text-amber-400/80 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded inline-block">
+                                  In Packing / Not Dispatched
+                                </div>
+                              )}
                             </td>
 
                             <td className="py-3 px-4">
@@ -2088,6 +2263,355 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <p className="text-[10.5px] text-[#D9D4C8]/70">
                       Payment could not be verified. Click below to contact patron on WhatsApp and request proof.
                     </p>
+                  </div>
+                )}
+              </div>
+
+              {/* COURIER DISPATCH & MANUAL TRACKING MANAGEMENT */}
+              <div className="p-4 rounded-xl bg-[#060D20] border border-[#C9A34A]/30 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#C9A34A]/20 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-[#C9A34A]" />
+                    <span className="text-xs font-serif font-bold text-[#FDFBF7] uppercase tracking-wider">
+                      Courier Dispatch &amp; Tracking Management
+                    </span>
+                  </div>
+                  {selectedOrder.tracking_number && !isEditingShipment && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingShipment(true)}
+                      className="text-[10.5px] text-[#C9A34A] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                      <span>Edit AWB / Courier</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* Dispatch Info Form or Active Details */}
+                {!selectedOrder.tracking_number || isEditingShipment ? (
+                  <div className="space-y-3 bg-[#0A1535]/80 p-3.5 rounded-lg border border-[#C9A34A]/20">
+                    <div className="text-[10px] text-[#C9A34A] font-bold uppercase tracking-wider">
+                      {selectedOrder.tracking_number
+                        ? 'Edit Courier / AWB Details'
+                        : 'Dispatch Parcel & Enter Tracking Details'}
+                    </div>
+
+                    {/* Courier Preset Selection */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                          Courier Company *
+                        </label>
+                        <select
+                          value={courierName}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setCourierName(val);
+                            const found = COURIER_PRESETS.find((p) => p.name === val);
+                            if (found && found.url) {
+                              setTrackingUrl(found.url);
+                            }
+                          }}
+                          className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                        >
+                          {COURIER_PRESETS.map((preset) => (
+                            <option
+                              key={preset.name}
+                              value={preset.name}
+                              className="bg-[#060D20] text-white"
+                            >
+                              {preset.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {courierName === 'Other Local Courier' ? (
+                        <div>
+                          <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                            Specify Courier Name *
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. KPN Speed Parcel, VRL"
+                            value={customCourier}
+                            onChange={(e) => setCustomCourier(e.target.value)}
+                            className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                          />
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                            Tracking Number / AWB Consignment # *
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. ST789456123TN"
+                            value={trackingNumber}
+                            onChange={(e) => setTrackingNumber(e.target.value)}
+                            className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 font-mono text-xs text-[#E2C98A] font-bold focus:outline-none focus:border-[#C9A34A]"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {courierName === 'Other Local Courier' && (
+                      <div>
+                        <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                          Tracking Number / AWB Consignment # *
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. AWB12345678"
+                          value={trackingNumber}
+                          onChange={(e) => setTrackingNumber(e.target.value)}
+                          className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 font-mono text-xs text-[#E2C98A] font-bold focus:outline-none focus:border-[#C9A34A]"
+                        />
+                      </div>
+                    )}
+
+                    {/* Tracking URL */}
+                    <div>
+                      <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                        Courier Tracking Portal URL (Optional)
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="https://..."
+                        value={trackingUrl}
+                        onChange={(e) => setTrackingUrl(e.target.value)}
+                        className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#D9D4C8] focus:outline-none focus:border-[#C9A34A]"
+                      />
+                    </div>
+
+                    {/* Dates */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                          Shipment / Booking Date
+                        </label>
+                        <input
+                          type="date"
+                          value={shippedDate}
+                          onChange={(e) => setShippedDate(e.target.value)}
+                          className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] text-[#D9D4C8]/80 uppercase font-semibold mb-1">
+                          Estimated Delivery Date (Optional)
+                        </label>
+                        <input
+                          type="date"
+                          value={estimatedDeliveryDate}
+                          onChange={(e) => setEstimatedDeliveryDate(e.target.value)}
+                          className="w-full bg-[#060D20] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleSaveShipmentDetails}
+                        disabled={isSavingShipment}
+                        className="flex-1 py-2 px-3 rounded-lg bg-[#C9A34A] text-[#0A1535] font-bold text-xs uppercase tracking-wider hover:bg-[#D4AF37] transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      >
+                        <Truck className="w-3.5 h-3.5" />
+                        <span>{isSavingShipment ? 'Saving...' : 'Save Dispatch & AWB Number'}</span>
+                      </button>
+                      {selectedOrder.tracking_number && (
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingShipment(false)}
+                          className="py-2 px-3 rounded-lg bg-[#060D20] text-[#D9D4C8] hover:text-white text-xs border border-[#C9A34A]/20 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  /* Display active shipment card */
+                  <div className="p-3.5 rounded-lg bg-[#0A1535]/90 border border-[#C9A34A]/30 space-y-2.5">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <span className="text-[9.5px] uppercase font-bold text-[#C9A34A] tracking-wider block">
+                          Assigned Courier &amp; AWB Number
+                        </span>
+                        <div className="font-serif font-bold text-sm text-[#FDFBF7] mt-0.5">
+                          {selectedOrder.courier_name || 'Local Courier'}
+                        </div>
+                        <div className="font-mono text-sm text-[#E2C98A] font-bold tracking-wider mt-0.5">
+                          {selectedOrder.tracking_number}
+                        </div>
+                      </div>
+                      {selectedOrder.tracking_url && (
+                        <a
+                          href={selectedOrder.tracking_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#C9A34A]/15 border border-[#C9A34A]/40 text-[#C9A34A] hover:bg-[#C9A34A]/25 text-[11px] font-semibold transition-all"
+                        >
+                          <span>Track on Courier Site</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#C9A34A]/15 text-[11px]">
+                      <div>
+                        <span className="text-[#D9D4C8]/60 text-[10px] block">Shipment Date:</span>
+                        <span className="text-[#FDFBF7] font-medium">
+                          {selectedOrder.shipped_date || 'Today'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[#D9D4C8]/60 text-[10px] block">Estimated Delivery:</span>
+                        <span className="text-[#FDFBF7] font-medium">
+                          {selectedOrder.estimated_delivery_date || 'Standard Courier (2-4 Days)'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Manual Tracking Status Update Section */}
+                {selectedOrder.tracking_number && (
+                  <div className="space-y-3 pt-2 border-t border-[#C9A34A]/20">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] uppercase font-bold tracking-wider text-[#C9A34A]">
+                        Log Manual Shipment Movement
+                      </span>
+                      <span className="text-[9.5px] text-[#D9D4C8]/60">
+                        Admin manual update (No API required)
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10px] text-[#D9D4C8]/70 uppercase font-semibold mb-1">
+                          Shipment Status
+                        </label>
+                        <select
+                          value={newEventStatus}
+                          onChange={(e: any) => setNewEventStatus(e.target.value)}
+                          className="w-full bg-[#0A1535] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                        >
+                          <option value="in_transit">In Transit (Moving to Destination)</option>
+                          <option value="out_for_delivery">Out for Delivery (With Delivery Agent)</option>
+                          <option value="delivered">Delivered (Handed over to Customer)</option>
+                          <option value="delayed">Delayed (Transit / Weather Note)</option>
+                          <option value="delivery_attempted">
+                            Delivery Attempted (Door Locked / Unreachable)
+                          </option>
+                          <option value="returned_to_sender">Returned to Sender</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] text-[#D9D4C8]/70 uppercase font-semibold mb-1">
+                          Current Location / Transit Hub
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Madurai Sorting Hub / Chennai Depot"
+                          value={newEventLocation}
+                          onChange={(e) => setNewEventLocation(e.target.value)}
+                          className="w-full bg-[#0A1535] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] text-[#D9D4C8]/70 uppercase font-semibold mb-1">
+                        Activity Note / Remarks
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Parcel received at distribution hub, loaded onto delivery van"
+                        value={newEventDescription}
+                        onChange={(e) => setNewEventDescription(e.target.value)}
+                        className="w-full bg-[#0A1535] border border-[#C9A34A]/30 rounded-lg p-2 text-xs text-[#FDFBF7] focus:outline-none focus:border-[#C9A34A]"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleAddTrackingEvent}
+                      disabled={isSavingShipment}
+                      className="w-full py-2 px-3 rounded-lg bg-[#060D20] hover:bg-[#C9A34A] text-[#C9A34A] hover:text-[#0A1535] border border-[#C9A34A]/40 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{isSavingShipment ? 'Posting...' : 'Post Manual Tracking Update'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Chronological Tracking History Timeline */}
+                <div className="space-y-2 pt-2 border-t border-[#C9A34A]/20">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-[#C9A34A] block">
+                    Shipment Timeline Log ({selectedOrder.tracking_history?.length || 0} events)
+                  </span>
+
+                  <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    {(selectedOrder.tracking_history || [])
+                      .slice()
+                      .reverse()
+                      .map((event, idx) => (
+                        <div
+                          key={event.id || idx}
+                          className="p-2.5 rounded-lg bg-[#0A1535]/70 border border-[#C9A34A]/15 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[9.5px] font-bold uppercase ${
+                                event.status === 'delivered'
+                                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                  : event.status === 'delayed' || event.status === 'delivery_attempted'
+                                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                  : event.status === 'returned_to_sender'
+                                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                  : 'bg-[#C9A34A]/20 text-[#C9A34A]'
+                              }`}
+                            >
+                              {event.title}
+                            </span>
+                            <span className="text-[9.5px] text-[#D9D4C8]/50">
+                              {event.timestamp ? new Date(event.timestamp).toLocaleString() : ''}
+                            </span>
+                          </div>
+                          {event.location && (
+                            <div className="text-[10.5px] text-[#E2C98A] flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-[#C9A34A]" />
+                              <span>{event.location}</span>
+                            </div>
+                          )}
+                          {event.description && (
+                            <p className="text-[10.5px] text-[#D9D4C8]/80 italic">
+                              {event.description}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* WhatsApp Dispatch Direct Notification */}
+                {selectedOrder.tracking_number && (
+                  <div className="pt-2 border-t border-[#C9A34A]/20">
+                    <a
+                      href={`https://wa.me/${selectedOrder.customer_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                        `Namaste ${selectedOrder.customer_name},\n\nYour ZERÈLIA Handloom Silk Order #${selectedOrder.order_number} has been dispatched!\n\nCourier: ${selectedOrder.courier_name || 'Local Courier'}\nTracking / AWB Number: ${selectedOrder.tracking_number}\n${selectedOrder.tracking_url ? `Online Tracking: ${selectedOrder.tracking_url}\n` : ''}${selectedOrder.estimated_delivery_date ? `Estimated Delivery: ${selectedOrder.estimated_delivery_date}\n` : ''}\nYour pure silk saree has passed atelier quality inspection and is packed in our signature cedar box. For any queries, contact our helpline at +91 79047 57469.\n\nThank you for choosing ZERÈLIA Atelier!`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-2.5 px-3 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all"
+                    >
+                      <MessageCircle className="w-4 h-4 fill-white" />
+                      <span>Send WhatsApp Dispatch Notification to Patron</span>
+                    </a>
                   </div>
                 )}
               </div>

@@ -9,6 +9,25 @@ const supabaseAnonKey =
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+export interface TrackingHistoryItem {
+  id: string;
+  status:
+    | 'order_placed'
+    | 'confirmed'
+    | 'packed'
+    | 'shipped'
+    | 'in_transit'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'delayed'
+    | 'delivery_attempted'
+    | 'returned_to_sender';
+  title: string;
+  description?: string;
+  location?: string;
+  timestamp: string;
+}
+
 export interface SupabaseOrder {
   id?: string;
   order_number: string;
@@ -24,6 +43,13 @@ export interface SupabaseOrder {
   items: CartItem[];
   status: string;
   created_at?: string;
+  // Manual Local Courier Tracking Fields
+  courier_name?: string;
+  tracking_number?: string;
+  tracking_url?: string;
+  shipped_date?: string;
+  estimated_delivery_date?: string;
+  tracking_history?: TrackingHistoryItem[];
 }
 
 /**
@@ -88,17 +114,35 @@ export async function fetchSareesFromSupabase(): Promise<SareeProduct[] | null> 
  * Save new order to Supabase orders table and localStorage.
  */
 export async function saveOrderToSupabase(order: SupabaseOrder): Promise<{ success: boolean; data?: any; error?: string }> {
+  const initialHistory: TrackingHistoryItem[] =
+    order.tracking_history && order.tracking_history.length > 0
+      ? order.tracking_history
+      : [
+          {
+            id: `th-${Date.now()}-1`,
+            status: 'order_placed',
+            title: 'Order Placed',
+            description: 'Order registered successfully in Zerelia Atelier system. Payment under verification.',
+            timestamp: new Date().toISOString()
+          }
+        ];
+
+  const fullOrder: SupabaseOrder = {
+    ...order,
+    tracking_history: initialHistory
+  };
+
   // Always save to localStorage so patron and admin have instant offline & real-time sync
   try {
     const existing = localStorage.getItem('zerelia_orders_history');
     const ordersList: SupabaseOrder[] = existing ? JSON.parse(existing) : [];
     const updatedList = [
       {
-        ...order,
-        id: order.id || `local-${Date.now()}`,
-        created_at: new Date().toISOString()
+        ...fullOrder,
+        id: fullOrder.id || `local-${Date.now()}`,
+        created_at: fullOrder.created_at || new Date().toISOString()
       },
-      ...ordersList.filter((o) => o.order_number !== order.order_number)
+      ...ordersList.filter((o) => o.order_number !== fullOrder.order_number)
     ];
     localStorage.setItem('zerelia_orders_history', JSON.stringify(updatedList));
   } catch (e) {
@@ -106,45 +150,51 @@ export async function saveOrderToSupabase(order: SupabaseOrder): Promise<{ succe
   }
 
   try {
-    // Attempt with payment_screenshot
+    // Attempt with full tracking columns + payment_screenshot
     const { data, error } = await supabase
       .from('orders')
       .insert([
         {
-          order_number: order.order_number,
-          customer_name: order.customer_name,
-          customer_phone: order.customer_phone,
-          customer_email: order.customer_email || null,
-          shipping_address: order.shipping_address,
-          payment_method: order.payment_method,
-          payment_status: order.payment_status || 'under_review',
-          utr_number: order.utr_number || null,
-          payment_screenshot: order.payment_screenshot || null,
-          total_amount_inr: order.total_amount_inr,
-          items: order.items,
-          status: order.status || 'pending_verification'
+          order_number: fullOrder.order_number,
+          customer_name: fullOrder.customer_name,
+          customer_phone: fullOrder.customer_phone,
+          customer_email: fullOrder.customer_email || null,
+          shipping_address: fullOrder.shipping_address,
+          payment_method: fullOrder.payment_method,
+          payment_status: fullOrder.payment_status || 'under_review',
+          utr_number: fullOrder.utr_number || null,
+          payment_screenshot: fullOrder.payment_screenshot || null,
+          total_amount_inr: fullOrder.total_amount_inr,
+          items: fullOrder.items,
+          status: fullOrder.status || 'pending_verification',
+          courier_name: fullOrder.courier_name || null,
+          tracking_number: fullOrder.tracking_number || null,
+          tracking_url: fullOrder.tracking_url || null,
+          shipped_date: fullOrder.shipped_date || null,
+          estimated_delivery_date: fullOrder.estimated_delivery_date || null,
+          tracking_history: fullOrder.tracking_history || []
         }
       ])
       .select();
 
     if (error) {
-      console.warn('[Supabase] Initial order insert failed, attempting fallback without screenshot column:', error.message);
-      // Fallback if payment_screenshot column hasn't been added to table yet
+      console.warn('[Supabase] Initial order insert with tracking failed, attempting fallback:', error.message);
+      // Fallback if courier/tracking columns haven't been added to table yet
       const fallbackResult = await supabase
         .from('orders')
         .insert([
           {
-            order_number: order.order_number,
-            customer_name: order.customer_name,
-            customer_phone: order.customer_phone,
-            customer_email: order.customer_email || null,
-            shipping_address: order.shipping_address,
-            payment_method: order.payment_method,
-            payment_status: order.payment_status || 'under_review',
-            utr_number: order.utr_number || null,
-            total_amount_inr: order.total_amount_inr,
-            items: order.items,
-            status: order.status || 'pending_verification'
+            order_number: fullOrder.order_number,
+            customer_name: fullOrder.customer_name,
+            customer_phone: fullOrder.customer_phone,
+            customer_email: fullOrder.customer_email || null,
+            shipping_address: fullOrder.shipping_address,
+            payment_method: fullOrder.payment_method,
+            payment_status: fullOrder.payment_status || 'under_review',
+            utr_number: fullOrder.utr_number || null,
+            total_amount_inr: fullOrder.total_amount_inr,
+            items: fullOrder.items,
+            status: fullOrder.status || 'pending_verification'
           }
         ])
         .select();
@@ -224,22 +274,73 @@ export async function fetchOrdersFromSupabase(): Promise<SupabaseOrder[]> {
       return localOrders;
     }
 
-    const cloudOrders: SupabaseOrder[] = data.map((row: any) => ({
-      id: row.id,
-      order_number: row.order_number,
-      customer_name: row.customer_name,
-      customer_phone: row.customer_phone,
-      customer_email: row.customer_email || undefined,
-      shipping_address: row.shipping_address,
-      payment_method: row.payment_method,
-      payment_status: row.payment_status || 'under_review',
-      utr_number: row.utr_number || undefined,
-      payment_screenshot: row.payment_screenshot || row.screenshot_url || undefined,
-      total_amount_inr: Number(row.total_amount_inr || 0),
-      items: Array.isArray(row.items) ? row.items : [],
-      status: row.status || 'pending_verification',
-      created_at: row.created_at
-    }));
+    const cloudOrders: SupabaseOrder[] = data.map((row: any) => {
+      let parsedHistory: TrackingHistoryItem[] = [];
+      if (Array.isArray(row.tracking_history)) {
+        parsedHistory = row.tracking_history;
+      } else if (typeof row.tracking_history === 'string') {
+        try {
+          parsedHistory = JSON.parse(row.tracking_history);
+        } catch (e) {
+          parsedHistory = [];
+        }
+      }
+
+      // If no tracking history yet, generate default from order state
+      if (parsedHistory.length === 0) {
+        parsedHistory = [
+          {
+            id: `th-${row.order_number}-init`,
+            status: 'order_placed',
+            title: 'Order Placed',
+            description: 'Order registered in Zerelia Atelier system.',
+            timestamp: row.created_at || new Date().toISOString()
+          }
+        ];
+        if (row.status === 'confirmed') {
+          parsedHistory.push({
+            id: `th-${row.order_number}-conf`,
+            status: 'confirmed',
+            title: 'Order Confirmed',
+            description: 'Payment verified. Handloom quality inspection & cedar-box packing underway.',
+            timestamp: row.created_at || new Date().toISOString()
+          });
+        }
+        if (row.courier_name && row.tracking_number) {
+          parsedHistory.push({
+            id: `th-${row.order_number}-ship`,
+            status: 'shipped',
+            title: `Handed over to ${row.courier_name}`,
+            description: `AWB / Consignment Number: ${row.tracking_number}. Parcel booked at courier office.`,
+            location: 'Tamil Nadu Courier Hub',
+            timestamp: row.shipped_date || row.created_at || new Date().toISOString()
+          });
+        }
+      }
+
+      return {
+        id: row.id,
+        order_number: row.order_number,
+        customer_name: row.customer_name,
+        customer_phone: row.customer_phone,
+        customer_email: row.customer_email || undefined,
+        shipping_address: row.shipping_address,
+        payment_method: row.payment_method,
+        payment_status: row.payment_status || 'under_review',
+        utr_number: row.utr_number || undefined,
+        payment_screenshot: row.payment_screenshot || row.screenshot_url || undefined,
+        total_amount_inr: Number(row.total_amount_inr || 0),
+        items: Array.isArray(row.items) ? row.items : [],
+        status: row.status || 'pending_verification',
+        created_at: row.created_at,
+        courier_name: row.courier_name || undefined,
+        tracking_number: row.tracking_number || undefined,
+        tracking_url: row.tracking_url || undefined,
+        shipped_date: row.shipped_date || undefined,
+        estimated_delivery_date: row.estimated_delivery_date || undefined,
+        tracking_history: parsedHistory
+      };
+    });
 
     // Merge cloud orders with any local orders not yet synced
     const orderMap = new Map<string, SupabaseOrder>();
@@ -337,6 +438,135 @@ export async function updateOrderStatusInSupabase(
     console.warn('[Supabase] Failed to update order status in cloud:', err);
     return true;
   }
+}
+
+export interface ShipmentUpdatePayload {
+  courier_name?: string;
+  tracking_number?: string;
+  tracking_url?: string;
+  shipped_date?: string;
+  estimated_delivery_date?: string;
+  status?: string;
+  new_event?: {
+    status: TrackingHistoryItem['status'];
+    title: string;
+    description?: string;
+    location?: string;
+  };
+}
+
+/**
+ * Update courier shipment details & append a manual tracking history event.
+ * Syncs seamlessly across Supabase and localStorage.
+ */
+export async function updateOrderShipmentInSupabase(
+  orderIdOrNumber: string,
+  payload: ShipmentUpdatePayload
+): Promise<{ success: boolean; order?: SupabaseOrder; error?: string }> {
+  // 1. Update localStorage first for immediate local reactivity
+  let updatedOrder: SupabaseOrder | undefined;
+  try {
+    const raw = localStorage.getItem('zerelia_orders_history');
+    if (raw) {
+      const ordersList: SupabaseOrder[] = JSON.parse(raw);
+      const updatedList = ordersList.map((o) => {
+        if (o.id === orderIdOrNumber || o.order_number === orderIdOrNumber) {
+          const currentHistory: TrackingHistoryItem[] = o.tracking_history || [];
+          let nextHistory = [...currentHistory];
+
+          if (payload.new_event) {
+            nextHistory.push({
+              id: `th-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              status: payload.new_event.status,
+              title: payload.new_event.title,
+              description: payload.new_event.description,
+              location: payload.new_event.location,
+              timestamp: new Date().toISOString()
+            });
+          }
+
+          updatedOrder = {
+            ...o,
+            ...(payload.courier_name !== undefined ? { courier_name: payload.courier_name } : {}),
+            ...(payload.tracking_number !== undefined ? { tracking_number: payload.tracking_number } : {}),
+            ...(payload.tracking_url !== undefined ? { tracking_url: payload.tracking_url } : {}),
+            ...(payload.shipped_date !== undefined ? { shipped_date: payload.shipped_date } : {}),
+            ...(payload.estimated_delivery_date !== undefined
+              ? { estimated_delivery_date: payload.estimated_delivery_date }
+              : {}),
+            ...(payload.status ? { status: payload.status } : {}),
+            tracking_history: nextHistory
+          };
+          return updatedOrder;
+        }
+        return o;
+      });
+
+      localStorage.setItem('zerelia_orders_history', JSON.stringify(updatedList));
+    }
+  } catch (e) {
+    console.warn('[Storage] Error updating local shipment info:', e);
+  }
+
+  // 2. Sync to Supabase
+  try {
+    const supabasePayload: any = {};
+    if (payload.courier_name !== undefined) supabasePayload.courier_name = payload.courier_name;
+    if (payload.tracking_number !== undefined) supabasePayload.tracking_number = payload.tracking_number;
+    if (payload.tracking_url !== undefined) supabasePayload.tracking_url = payload.tracking_url;
+    if (payload.shipped_date !== undefined) supabasePayload.shipped_date = payload.shipped_date;
+    if (payload.estimated_delivery_date !== undefined) {
+      supabasePayload.estimated_delivery_date = payload.estimated_delivery_date;
+    }
+    if (payload.status) supabasePayload.status = payload.status;
+    if (updatedOrder?.tracking_history) {
+      supabasePayload.tracking_history = updatedOrder.tracking_history;
+    }
+
+    let { error } = await supabase
+      .from('orders')
+      .update(supabasePayload)
+      .eq('id', orderIdOrNumber);
+
+    if (error || !orderIdOrNumber.includes('-')) {
+      const res = await supabase
+        .from('orders')
+        .update(supabasePayload)
+        .eq('order_number', orderIdOrNumber);
+      error = res.error;
+    }
+
+    if (error) {
+      console.warn('[Supabase] Warning: Cloud shipment update had an issue, kept in local state:', error.message);
+    }
+
+    return { success: true, order: updatedOrder };
+  } catch (err: any) {
+    console.warn('[Supabase] Network error during shipment update:', err);
+    return { success: true, order: updatedOrder };
+  }
+}
+
+/**
+ * Fetch a single order by order number or patron phone number (for direct customer tracking).
+ */
+export async function fetchOrderByOrderNumberOrPhone(query: string): Promise<SupabaseOrder[]> {
+  const all = await fetchOrdersFromSupabase();
+  const trimmed = query.trim().toUpperCase();
+  const cleanPhone = query.replace(/\D/g, '').slice(-10);
+
+  return all.filter((o) => {
+    const num = (o.order_number || '').toUpperCase();
+    const phone = (o.customer_phone || '').replace(/\D/g, '').slice(-10);
+    const email = (o.customer_email || '').toLowerCase();
+
+    return (
+      num === trimmed ||
+      num.includes(trimmed) ||
+      (cleanPhone.length >= 10 && phone.includes(cleanPhone)) ||
+      (query.includes('@') && email === query.toLowerCase().trim())
+    );
+  });
 }
 
 /**

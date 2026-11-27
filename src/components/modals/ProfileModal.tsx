@@ -15,8 +15,21 @@ import {
   Package,
   ArrowRight,
   RefreshCw,
+  Truck,
+  Copy,
+  Check,
+  MapPin,
+  Search,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
-import { logPatronLoginToSupabase, fetchPatronOrders, SupabaseOrder } from '../../lib/supabase';
+import {
+  logPatronLoginToSupabase,
+  fetchPatronOrders,
+  fetchOrderByOrderNumberOrPhone,
+  SupabaseOrder,
+  TrackingHistoryItem
+} from '../../lib/supabase';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -56,6 +69,40 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<'orders' | 'profile'>('orders');
   const [patronOrders, setPatronOrders] = useState<SupabaseOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState<boolean>(false);
+
+  // Tracking state & Direct Lookup
+  const [copiedAwb, setCopiedAwb] = useState<string | null>(null);
+  const [expandedTrackingOrder, setExpandedTrackingOrder] = useState<string | null>(null);
+  const [trackingQuery, setTrackingQuery] = useState('');
+  const [isSearchingTracking, setIsSearchingTracking] = useState(false);
+  const [trackingSearchResult, setTrackingSearchResult] = useState<SupabaseOrder[] | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  const handleCopyAwb = (awb: string) => {
+    navigator.clipboard.writeText(awb);
+    setCopiedAwb(awb);
+    setTimeout(() => setCopiedAwb(null), 2500);
+  };
+
+  const handleDirectTrackingSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trackingQuery.trim()) return;
+    setIsSearchingTracking(true);
+    setSearchError(null);
+    try {
+      const results = await fetchOrderByOrderNumberOrPhone(trackingQuery);
+      if (results.length === 0) {
+        setSearchError('No order found matching this Order # or Mobile. Please check and try again.');
+        setTrackingSearchResult([]);
+      } else {
+        setTrackingSearchResult(results);
+      }
+    } catch (err) {
+      setSearchError('Could not retrieve tracking details. Please try again.');
+    } finally {
+      setIsSearchingTracking(false);
+    }
+  };
 
   // Load orders when modal opens
   useEffect(() => {
@@ -106,7 +153,309 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     return `https://wa.me/917904757469?text=${encodeURIComponent(text)}`;
   };
 
-  // Handle Email + Compulsory Mobile Sign-In
+  // Render Order Tracking Card (Used for both Patron Orders and Direct Tracking Searches)
+  const renderOrderCard = (order: SupabaseOrder, idx: number) => {
+    const isExpanded = expandedTrackingOrder === (order.id || order.order_number);
+    const hasTracking = Boolean(order.tracking_number);
+    const history = order.tracking_history || [];
+
+    // Stepper determination
+    const isPlaced = true;
+    const isConfirmed = order.status === 'confirmed' || hasTracking || order.status === 'dispatched' || order.status === 'out_for_delivery' || order.status === 'delivered';
+    const isShipped = hasTracking || order.status === 'dispatched' || order.status === 'in_transit' || order.status === 'out_for_delivery' || order.status === 'delivered';
+    const isOutForDelivery = order.status === 'out_for_delivery' || order.status === 'delivered';
+    const isDelivered = order.status === 'delivered';
+
+    return (
+      <div
+        key={order.id || order.order_number || idx}
+        className="p-4 bg-white rounded-xl border border-[#0A1535]/15 shadow-sm space-y-3"
+      >
+        {/* Order Header */}
+        <div className="flex items-center justify-between pb-2 border-b border-[#0A1535]/10">
+          <div>
+            <span className="text-[10px] text-[#0A1535]/50 uppercase font-semibold block">Order ID</span>
+            <span className="font-mono font-bold text-xs text-[#0A1535]">
+              #{order.order_number}
+            </span>
+            <span className="text-[9.5px] text-[#0A1535]/50 block">
+              {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'Recent'}
+            </span>
+          </div>
+          <div className="text-right">
+            <span className="text-[10px] text-[#0A1535]/50 uppercase font-semibold block">Total Amount</span>
+            <span className="font-bold text-xs text-[#0A1535]">
+              ₹{order.total_amount_inr?.toLocaleString('en-IN')}
+            </span>
+          </div>
+        </div>
+
+        {/* Purchased Items */}
+        <div className="text-xs text-[#0A1535]/80 space-y-1 bg-[#FDFBF7] p-2.5 rounded-lg border border-[#0A1535]/5">
+          {order.items?.map((item, iIdx) => (
+            <p key={iIdx} className="line-clamp-1 font-medium text-[11.5px]">
+              • {item.saree?.name} (Qty: {item.quantity})
+            </p>
+          ))}
+        </div>
+
+        {/* Status Messages */}
+        <div>
+          {order.status === 'pending_verification' && (
+            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-1">
+              <div className="flex items-center gap-1.5 font-bold">
+                <Clock className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
+                <span>Payment Under Verification</span>
+              </div>
+              <p className="text-[10.5px] text-amber-800 font-light">
+                Our atelier team is verifying your payment with the bank. Saree is reserved for you.
+              </p>
+            </div>
+          )}
+
+          {order.status === 'confirmed' && !hasTracking && (
+            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs space-y-1">
+              <div className="flex items-center gap-1.5 font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Order Confirmed · Packing in Progress</span>
+              </div>
+              <p className="text-[10.5px] text-emerald-800 font-light">
+                Payment verified! Handloom quality check underway. Unique courier AWB will be updated once dispatched.
+              </p>
+            </div>
+          )}
+
+          {order.status === 'payment_failed' && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 text-xs space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-rose-800">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>Payment Verification Issue</span>
+              </div>
+              <p className="text-[11px] text-rose-800 leading-relaxed font-light">
+                We could not verify the payment for this order. Please connect with our team on WhatsApp with your payment screenshot to confirm:
+              </p>
+              <a
+                href={getPaymentHelpWhatsAppUrl(order)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2 px-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <MessageCircle className="w-3.5 h-3.5 fill-white" />
+                <span>Connect on WhatsApp to Resolve</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          )}
+        </div>
+
+        {/* ======================================================== */}
+        {/* COURIER SHIPMENT TRACKING CARD */}
+        {/* ======================================================== */}
+        {hasTracking ? (
+          <div className="p-3.5 rounded-xl bg-[#0A1535] text-[#F8F5ED] space-y-3 border border-[#C9A34A]/30 shadow-xs">
+            {/* Courier Name & AWB */}
+            <div className="flex items-start justify-between gap-2 border-b border-[#C9A34A]/20 pb-2.5">
+              <div>
+                <span className="text-[9.5px] uppercase font-bold text-[#C9A34A] tracking-wider block">
+                  Courier Partner
+                </span>
+                <div className="font-serif font-bold text-sm text-[#F8F5ED] flex items-center gap-1.5 mt-0.5">
+                  <Truck className="w-4 h-4 text-[#C9A34A]" />
+                  <span>{order.courier_name || 'Local Courier'}</span>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="font-mono text-xs font-bold text-[#E2C98A]">
+                    AWB: {order.tracking_number}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyAwb(order.tracking_number!)}
+                    className="p-1 rounded bg-[#060D20] text-[#C9A34A] hover:bg-[#C9A34A] hover:text-[#0A1535] transition-all cursor-pointer flex items-center gap-1 text-[10px] px-1.5"
+                    title="Copy Tracking Number"
+                  >
+                    {copiedAwb === order.tracking_number ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-400" />
+                        <span className="text-emerald-400 font-bold">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {order.tracking_url && (
+                <a
+                  href={order.tracking_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#C9A34A] text-[#0A1535] font-bold text-[11px] uppercase tracking-wider hover:bg-[#D4AF37] transition-all shrink-0 shadow-xs"
+                >
+                  <span>Track Online</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
+
+            {/* Shipment & Delivery Dates */}
+            <div className="grid grid-cols-2 gap-2 text-[10.5px] text-[#D9D4C8]/80">
+              <div>
+                <span className="text-[9.5px] text-[#C9A34A] uppercase font-semibold block">Shipment Date</span>
+                <span>{order.shipped_date || 'Dispatched'}</span>
+              </div>
+              <div>
+                <span className="text-[9.5px] text-[#C9A34A] uppercase font-semibold block">Estimated Delivery</span>
+                <span>{order.estimated_delivery_date || 'Standard Delivery (2-4 Days)'}</span>
+              </div>
+            </div>
+
+            {/* Delayed / Alert Notice if present */}
+            {order.status === 'delayed' && (
+              <div className="p-2 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Delivery Delayed: Courier is in transit. Our team is monitoring progress.</span>
+              </div>
+            )}
+
+            {order.status === 'delivery_attempted' && (
+              <div className="p-2 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Delivery Attempted: Delivery agent attempted delivery. Reattempt scheduled.</span>
+              </div>
+            )}
+
+            {/* 5-Step Visual Stepper */}
+            <div className="pt-2">
+              <span className="text-[9px] uppercase font-bold tracking-widest text-[#C9A34A] block mb-2">
+                Live Shipment Progress
+              </span>
+              <div className="grid grid-cols-5 gap-1 text-center">
+                <div className="space-y-1">
+                  <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    isPlaced ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/50'
+                  }`}>
+                    ✓
+                  </div>
+                  <span className="text-[9px] text-[#D9D4C8] block leading-tight font-medium">Placed</span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    isConfirmed ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/50'
+                  }`}>
+                    ✓
+                  </div>
+                  <span className="text-[9px] text-[#D9D4C8] block leading-tight font-medium">Packed</span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    isShipped ? 'bg-[#C9A34A] text-[#0A1535] ring-2 ring-[#C9A34A]/50' : 'bg-white/20 text-white/50'
+                  }`}>
+                    <Truck className="w-3 h-3" />
+                  </div>
+                  <span className="text-[9px] text-[#D9D4C8] block leading-tight font-medium">Dispatched</span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    isOutForDelivery ? 'bg-emerald-500 text-white animate-pulse' : 'bg-white/20 text-white/50'
+                  }`}>
+                    {isOutForDelivery ? '✓' : '4'}
+                  </div>
+                  <span className="text-[9px] text-[#D9D4C8] block leading-tight font-medium">Out for Delivery</span>
+                </div>
+
+                <div className="space-y-1">
+                  <div className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    isDelivered ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/50'
+                  }`}>
+                    {isDelivered ? '🎁' : '5'}
+                  </div>
+                  <span className="text-[9px] text-[#D9D4C8] block leading-tight font-medium">Delivered</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Detailed Tracking Activity Log (Expandable) */}
+            {history.length > 0 && (
+              <div className="pt-2 border-t border-[#C9A34A]/20">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedTrackingOrder(
+                      isExpanded ? null : (order.id || order.order_number)
+                    )
+                  }
+                  className="w-full flex items-center justify-between text-[11px] text-[#C9A34A] hover:underline cursor-pointer py-1"
+                >
+                  <span className="font-semibold">
+                    Detailed Movement History ({history.length} updates)
+                  </span>
+                  {isExpanded ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+
+                {isExpanded && (
+                  <div className="mt-2 space-y-2 pt-2 border-t border-[#C9A34A]/10 max-h-48 overflow-y-auto">
+                    {history
+                      .slice()
+                      .reverse()
+                      .map((event, eIdx) => (
+                        <div
+                          key={event.id || eIdx}
+                          className="p-2 rounded bg-[#060D20] border border-[#C9A34A]/15 text-[11px] space-y-1"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-[#E2C98A]">
+                              {event.title}
+                            </span>
+                            <span className="text-[9.5px] text-[#D9D4C8]/60">
+                              {event.timestamp ? new Date(event.timestamp).toLocaleString() : ''}
+                            </span>
+                          </div>
+                          {event.location && (
+                            <div className="text-[10px] text-[#D9D4C8] flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-[#C9A34A]" />
+                              <span>{event.location}</span>
+                            </div>
+                          )}
+                          {event.description && (
+                            <p className="text-[10px] text-[#D9D4C8]/70 italic">
+                              {event.description}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Not Shipped Yet */
+          order.status !== 'payment_failed' && (
+            <div className="p-3 rounded-xl bg-[#FDFBF7] border border-[#C9A34A]/20 text-[11px] space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-[#0A1535]">
+                <Package className="w-3.5 h-3.5 text-[#C9A34A]" />
+                <span>Handloom Quality Inspection &amp; Cedar Packing</span>
+              </div>
+              <p className="text-[#0A1535]/70 text-[10.5px] font-light leading-relaxed">
+                Your saree is being carefully inspected and hand-packed. As soon as the parcel is booked at the local courier office, your unique AWB tracking number and live status will appear here.
+              </p>
+            </div>
+          )
+        )}
+      </div>
+    );
+  };
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -173,10 +522,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <ShoppingBag className="w-5 h-5 text-[#C9A34A]" />
             <div>
               <h2 className="text-sm font-serif font-bold uppercase tracking-wider text-[#F8F5ED]">
-                Patron Boutique Access
+                Patron Boutique &amp; Order Tracking
               </h2>
               <p className="text-[10px] text-[#C9A34A] tracking-wider">
-                {savedEmail || savedPhone ? 'Orders & Account Management' : 'Email & Mobile Registration'}
+                {savedEmail || savedPhone
+                  ? 'Orders, Live Courier Tracking & Account'
+                  : 'Track Your Order or Sign In'}
               </p>
             </div>
           </div>
@@ -189,12 +540,56 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </button>
         </div>
 
+        {/* Direct Order Tracking Search Bar (Available to everyone) */}
+        <div className="p-3 bg-[#060D20] border-b border-[#C9A34A]/25 shrink-0">
+          <form onSubmit={handleDirectTrackingSearch} className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-[#C9A34A] absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={trackingQuery}
+                onChange={(e) => setTrackingQuery(e.target.value)}
+                placeholder="Track by Order # or Mobile (e.g. 9715058175)..."
+                className="w-full bg-[#0A1535] border border-[#C9A34A]/30 rounded-lg py-1.5 pl-8 pr-3 text-xs text-[#FDFBF7] placeholder:text-[#D9D4C8]/50 focus:outline-none focus:border-[#C9A34A]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isSearchingTracking || !trackingQuery.trim()}
+              className="py-1.5 px-3 bg-[#C9A34A] hover:bg-[#D4AF37] text-[#0A1535] text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              <Truck className="w-3.5 h-3.5" />
+              <span>{isSearchingTracking ? 'Searching...' : 'Track'}</span>
+            </button>
+          </form>
+
+          {searchError && (
+            <p className="text-[10.5px] text-rose-400 mt-1.5 px-1">{searchError}</p>
+          )}
+
+          {trackingSearchResult && trackingSearchResult.length > 0 && (
+            <div className="mt-2 flex items-center justify-between text-[10.5px] text-[#C9A34A] px-1">
+              <span>Found {trackingSearchResult.length} order(s) for "{trackingQuery}"</span>
+              <button
+                type="button"
+                onClick={() => setTrackingSearchResult(null)}
+                className="hover:underline text-[10px] text-[#D9D4C8]/60 cursor-pointer"
+              >
+                Clear Search
+              </button>
+            </div>
+          )}
+        </div>
+
         {/* Top Tab Bar if Logged In */}
         {(savedEmail || savedPhone) && (
           <div className="flex border-b border-[#0A1535]/10 bg-white shrink-0">
             <button
               type="button"
-              onClick={() => setActiveTab('orders')}
+              onClick={() => {
+                setActiveTab('orders');
+                setTrackingSearchResult(null);
+              }}
               className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'orders'
                   ? 'border-[#C9A34A] text-[#0A1535] bg-[#FDFBF7]'
@@ -206,7 +601,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('profile')}
+              onClick={() => {
+                setActiveTab('profile');
+                setTrackingSearchResult(null);
+              }}
               className={`flex-1 py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
                 activeTab === 'profile'
                   ? 'border-[#C9A34A] text-[#0A1535] bg-[#FDFBF7]'
@@ -260,101 +658,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {patronOrders.map((order, idx) => (
-                      <div
-                        key={order.id || order.order_number || idx}
-                        className="p-4 bg-white rounded-xl border border-[#0A1535]/15 shadow-2xs space-y-3"
-                      >
-                        {/* Order Header */}
-                        <div className="flex items-center justify-between pb-2 border-b border-[#0A1535]/10">
-                          <div>
-                            <span className="text-[10px] text-[#0A1535]/50 block">ORDER ID</span>
-                            <span className="font-mono font-bold text-xs text-[#0A1535]">
-                              #{order.order_number}
-                            </span>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-[10px] text-[#0A1535]/50 block">TOTAL AMOUNT</span>
-                            <span className="font-bold text-xs text-[#0A1535]">
-                              ₹{order.total_amount_inr?.toLocaleString('en-IN')}
-                            </span>
-                          </div>
+                    {/* If Direct Search Active */}
+                    {trackingSearchResult && trackingSearchResult.length > 0 ? (
+                      <div className="space-y-3">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#C9A34A] bg-[#0A1535] p-2.5 rounded-lg text-center flex items-center justify-between">
+                          <span>Search Results for "{trackingQuery}"</span>
+                          <button
+                            type="button"
+                            onClick={() => setTrackingSearchResult(null)}
+                            className="text-[10px] text-white/70 hover:text-white underline cursor-pointer"
+                          >
+                            Clear
+                          </button>
                         </div>
-
-                        {/* Items */}
-                        <div className="text-xs text-[#0A1535]/80 space-y-1">
-                          {order.items?.map((item, iIdx) => (
-                            <p key={iIdx} className="line-clamp-1 font-medium">
-                              • {item.saree?.name} (Qty: {item.quantity})
-                            </p>
-                          ))}
-                        </div>
-
-                        {/* Status Badge & Notification */}
-                        <div>
-                          {order.status === 'pending_verification' && (
-                            <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-1">
-                              <div className="flex items-center gap-1.5 font-bold">
-                                <Clock className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
-                                <span>Payment Under Verification</span>
-                              </div>
-                              <p className="text-[10.5px] text-amber-800 font-light">
-                                Our atelier team is verifying your payment with the bank. Saree is reserved for you.
-                              </p>
-                            </div>
-                          )}
-
-                          {order.status === 'confirmed' && (
-                            <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs space-y-1">
-                              <div className="flex items-center gap-1.5 font-bold">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                                <span>Order Confirmed · Packing in Progress</span>
-                              </div>
-                              <p className="text-[10.5px] text-emerald-800 font-light">
-                                Payment verified! Your saree is being inspected and packed in our signature cedar box.
-                              </p>
-                            </div>
-                          )}
-
-                          {order.status === 'payment_failed' && (
-                            <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 text-xs space-y-2">
-                              <div className="flex items-center gap-1.5 font-bold text-rose-800">
-                                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                                <span>Payment Verification Issue</span>
-                              </div>
-                              <p className="text-[11px] text-rose-800 leading-relaxed font-light">
-                                We could not verify the payment for this order. Please connect with our team on WhatsApp with your payment screenshot to confirm:
-                              </p>
-                              <a
-                                href={getPaymentHelpWhatsAppUrl(order)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-full py-2 px-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                              >
-                                <MessageCircle className="w-3.5 h-3.5 fill-white" />
-                                <span>Connect on WhatsApp to Resolve</span>
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            </div>
-                          )}
-
-                          {order.status === 'dispatched' && (
-                            <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-300 text-blue-900 text-xs">
-                              <p className="font-bold flex items-center gap-1.5">
-                                <Package className="w-3.5 h-3.5 text-blue-700" />
-                                <span>Dispatched via Air Express</span>
-                              </p>
-                            </div>
-                          )}
-
-                          {order.status === 'delivered' && (
-                            <div className="p-2.5 rounded-lg bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-bold">
-                              🎁 Successfully Delivered
-                            </div>
-                          )}
-                        </div>
+                        {trackingSearchResult.map((order, idx) => renderOrderCard(order, idx))}
                       </div>
-                    ))}
+                    ) : (
+                      patronOrders.map((order, idx) => renderOrderCard(order, idx))
+                    )}
                   </div>
                 )}
               </div>
@@ -404,8 +725,26 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </div>
             )
           ) : (
-            /* Registration Form: Email + Compulsory Mobile */
-            <form onSubmit={handleSignIn} className="space-y-3.5">
+            <div className="space-y-4">
+              {/* If Direct Search performed while not signed in */}
+              {trackingSearchResult && trackingSearchResult.length > 0 && (
+                <div className="space-y-3 pb-3 border-b border-[#0A1535]/15">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#C9A34A] bg-[#0A1535] p-2.5 rounded-lg text-center flex items-center justify-between">
+                    <span>Search Results for "{trackingQuery}"</span>
+                    <button
+                      type="button"
+                      onClick={() => setTrackingSearchResult(null)}
+                      className="text-[10px] text-white/70 hover:text-white underline cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  {trackingSearchResult.map((order, idx) => renderOrderCard(order, idx))}
+                </div>
+              )}
+
+              {/* Registration Form: Email + Compulsory Mobile */}
+              <form onSubmit={handleSignIn} className="space-y-3.5">
               {/* Full Name */}
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1535] mb-1">
@@ -488,6 +827,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <span>Zero spam guarantee. 100% private &amp; encrypted.</span>
               </div>
             </form>
+            </div>
           )}
         </div>
       </div>
