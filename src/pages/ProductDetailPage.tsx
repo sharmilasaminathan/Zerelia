@@ -14,6 +14,7 @@ import {
   Gem,
   Scissors,
   MessageSquare,
+  MessageCircle,
   Phone,
   Mail,
 } from 'lucide-react';
@@ -115,13 +116,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535]">
 
       {/* 1. Header Breadcrumbs Nav */}
-      <nav aria-label="Breadcrumbs" className="border-b border-[#0A1535]/10 bg-white sticky top-0 z-20">
-        <div className="max-w-[1440px] mx-auto px-8 sm:px-14 lg:px-20 xl:px-24 py-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-[#0A1535]/70 overflow-x-auto scrollbar-none">
+      <nav aria-label="Breadcrumbs" className="border-b border-[#0A1535]/10 bg-white/95 backdrop-blur-xs relative z-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-14 lg:px-20 xl:px-24 py-2 sm:py-2.5 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-[#0A1535]/70 overflow-x-auto scrollbar-none">
             <button
               type="button"
               onClick={onNavigateHome}
-              className="hover:text-[#0A1535] transition-colors cursor-pointer shrink-0"
+              className="hover:text-[#0A1535] transition-colors cursor-pointer shrink-0 text-[11px] sm:text-xs"
             >
               Home
             </button>
@@ -129,43 +130,47 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             <button
               type="button"
               onClick={onNavigateCollection}
-              className="hover:text-[#0A1535] transition-colors cursor-pointer shrink-0"
+              className="hover:text-[#0A1535] transition-colors cursor-pointer shrink-0 text-[11px] sm:text-xs"
             >
               All Sarees
             </button>
             <ChevronRight className="w-3 h-3 text-[#0A1535]/40 shrink-0" />
-            <span className="text-[#C9A34A] font-medium shrink-0">
+            <span className="text-[#C9A34A] font-medium shrink-0 text-[11px] sm:text-xs truncate max-w-[140px] sm:max-w-none">
               {saree.category}
-            </span>
-            <ChevronRight className="w-3 h-3 text-[#0A1535]/40 shrink-0 hidden sm:inline" />
-            <span className="text-[#0A1535] font-medium truncate max-w-[200px] hidden sm:inline">
-              {saree.name}
             </span>
           </div>
 
           <button
             type="button"
             onClick={onNavigateCollection}
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#C9A34A] hover:text-[#0A1535] transition-colors cursor-pointer font-medium"
+            className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] text-[#C9A34A] hover:text-[#0A1535] transition-colors cursor-pointer font-semibold shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Back to Collection</span>
+            <span>Collection</span>
           </button>
         </div>
       </nav>
 
       {/* 2. Main Product Stage */}
-      <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-20 xl:px-24 py-5 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start relative">
+      <main className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-20 xl:px-24 py-4 sm:py-8 pb-36 sm:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-start relative">
 
-          {/* LEFT: Clean Hero Portrait Saree Image (50% Column) */}
-          <div className="lg:sticky lg:top-20 lg:self-start w-full">
-            <div className="relative w-full max-h-[600px] lg:max-h-[660px] aspect-[4/4.8] bg-[#F4EFE6] border border-[#0A1535]/10 overflow-hidden shadow-xs group rounded-xl">
+          {/* LEFT: Clean Hero Portrait Saree Image & Gallery (50% Column) */}
+          <div className="lg:sticky lg:top-20 lg:self-start w-full space-y-3">
+            <div className="relative w-full aspect-[4/5] min-h-[380px] sm:min-h-[460px] max-h-[620px] bg-[#F4EFE6] border border-[#0A1535]/10 overflow-hidden shadow-sm group rounded-2xl">
               <img
-                src={saree.image}
+                src={activeImage}
                 alt={saree.name}
                 className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-102"
               />
+
+              {/* Top-Left Silk Mark Quality Tag */}
+              <div className="absolute top-3.5 left-3.5 z-10">
+                <span className="px-2.5 py-1 rounded-full bg-[#0A1535]/85 text-[#E2C98A] text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs border border-[#C9A34A]/30 flex items-center gap-1 shadow-sm">
+                  <Sparkles className="w-3 h-3 text-[#C9A34A]" />
+                  <span>Pure Handloom Silk</span>
+                </span>
+              </div>
 
               {/* Top-Right Share and Wishlist Buttons */}
               <div className="absolute top-3.5 right-3.5 z-10 flex items-center gap-1.5">
@@ -190,14 +195,36 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   className="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#0A1535] backdrop-blur-xs flex items-center justify-center transition-all hover:scale-105 cursor-pointer shadow-xs"
                 >
                   <Heart
-                    className={`w-3.5 h-3.5 transition-colors ${isWishlisted ? 'fill-[#C9A34A] text-[#C9A34A]' : 'text-[#0A1535]'
-                      }`}
+                    className={`w-3.5 h-3.5 transition-colors ${
+                      isWishlisted ? 'fill-[#C9A34A] text-[#C9A34A]' : 'text-[#0A1535]'
+                    }`}
                   />
                 </button>
               </div>
-
             </div>
 
+            {/* Thumbnail switcher if secondary image exists */}
+            {saree.secondaryImage && (
+              <div className="flex items-center gap-2.5 overflow-x-auto py-1">
+                {[saree.image, saree.secondaryImage].map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImage(img)}
+                    className={`relative w-16 h-20 rounded-lg overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${
+                      activeImage === img
+                        ? 'border-[#C9A34A] ring-2 ring-[#C9A34A]/40'
+                        : 'border-[#0A1535]/15 opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-cover object-top" />
+                    <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[8.5px] text-white text-center py-0.5 font-bold uppercase tracking-wider">
+                      {idx === 0 ? 'Full' : 'Pallu'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* RIGHT: High-Impact Clean Saree Details (50% Column) */}
@@ -258,49 +285,52 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             {/* Action Row: Quantity Selector + Dual Impact Buttons (ADD TO CART + BUY IT NOW) */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-5">
-              {/* Rounded Quantity Selector */}
-              <div className="flex items-center justify-between border border-[#0A1535]/25 rounded-xl h-11 bg-white px-3 w-full sm:w-28 shrink-0">
+            <div className="space-y-2.5 mb-5">
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                {/* Rounded Quantity Selector */}
+                <div className="flex items-center justify-between border border-[#0A1535]/25 rounded-xl h-11 bg-white px-2.5 sm:px-3 w-28 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="w-6 h-full flex items-center justify-center text-lg text-[#0A1535] hover:text-[#C9A34A] transition-colors cursor-pointer font-bold"
+                  >
+                    −
+                  </button>
+                  <span className="text-xs font-bold text-[#0A1535]">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => q + 1)}
+                    className="w-6 h-full flex items-center justify-center text-lg text-[#0A1535] hover:text-[#C9A34A] transition-colors cursor-pointer font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* ADD TO CART */}
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-6 h-full flex items-center justify-center text-lg text-[#0A1535] hover:text-[#C9A34A] transition-colors cursor-pointer font-bold"
+                  onClick={handleAdd}
+                  className={`flex-1 rounded-xl border-2 border-[#0A1535] h-11 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer ${
+                    isAddedSuccess
+                      ? 'bg-[#0A1535] text-[#C9A34A]'
+                      : 'bg-white hover:bg-stone-50 text-[#0A1535]'
+                  }`}
                 >
-                  −
-                </button>
-                <span className="text-xs font-bold text-[#0A1535]">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  className="w-6 h-full flex items-center justify-center text-lg text-[#0A1535] hover:text-[#C9A34A] transition-colors cursor-pointer font-bold"
-                >
-                  +
+                  {isAddedSuccess ? (
+                    <>
+                      <Check className="w-4 h-4 text-[#C9A34A]" />
+                      <span>ADDED TO CART</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4 text-[#0A1535]" />
+                      <span>ADD TO CART</span>
+                    </>
+                  )}
                 </button>
               </div>
-
-              {/* ADD TO CART */}
-              <button
-                type="button"
-                onClick={handleAdd}
-                className={`flex-1 rounded-xl border-2 border-[#0A1535] h-11 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer ${isAddedSuccess
-                  ? 'bg-[#0A1535] text-[#C9A34A]'
-                  : 'bg-white hover:bg-stone-50 text-[#0A1535]'
-                  }`}
-              >
-                {isAddedSuccess ? (
-                  <>
-                    <Check className="w-4 h-4 text-[#C9A34A]" />
-                    <span>ADDED TO CART</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-4 h-4 text-[#0A1535]" />
-                    <span>ADD TO CART</span>
-                  </>
-                )}
-              </button>
 
               {/* BUY IT NOW */}
               <button
@@ -311,9 +341,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     onBuyNow(saree);
                   }
                 }}
-                className="flex-1 rounded-xl bg-[#0A1535] hover:bg-[#071026] text-white h-11 flex items-center justify-center text-xs font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer shadow-md hover:shadow-lg"
+                className="w-full rounded-xl bg-gradient-to-r from-[#0A1535] via-[#12224D] to-[#0A1535] text-[#C9A34A] hover:text-[#FDFBF7] border border-[#C9A34A]/40 h-11.5 sm:h-12 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.16em] transition-all duration-300 cursor-pointer shadow-md hover:shadow-lg active:scale-[0.99]"
               >
-                BUY IT NOW
+                <span>BUY IT NOW · EXPRESS CHECKOUT</span>
+                <ChevronRight className="w-4 h-4 text-[#C9A34A]" />
               </button>
             </div>
 
@@ -427,31 +458,42 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* 3. Customer Support Section */}
             <div className="pt-5 mt-1 border-t border-[#0A1535]/10 text-left">
-              <h4 className="font-serif text-[16px] sm:text-[17px] font-normal tracking-[0.03em] text-[#0A1535] mb-3">Customer Support</h4>
+              <h4 className="font-serif text-[16px] sm:text-[17px] font-normal tracking-[0.03em] text-[#0A1535] mb-1.5">
+                Atelier Concierge &amp; Styling Support
+              </h4>
+              <p className="text-xs text-[#0A1535]/70 mb-3">
+                Have questions about zari purity, drape styling, or blouse tailoring?
+              </p>
               <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => onBookVideoCall && onBookVideoCall()}
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#0A1535]/20 hover:border-[#C9A34A] hover:bg-white rounded-full text-xs font-medium text-[#0A1535] transition-all cursor-pointer shadow-2xs group"
-                >
-                  <MessageSquare className="w-3.5 h-3.5 text-[#C9A34A] group-hover:scale-110 transition-transform" />
-                  <span>Chat with us</span>
-                </button>
-
                 <a
-                  href="tel:02242792123"
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#0A1535]/20 hover:border-[#C9A34A] hover:bg-white rounded-full text-xs font-medium text-[#0A1535] transition-all cursor-pointer shadow-2xs group"
+                  href={`https://wa.me/917904757469?text=${encodeURIComponent(
+                    `Namaste ZERÈLIA Atelier,\n\nI am inquiring about the ${saree.name} (${saree.category}) priced at ₹${saree.priceINR.toLocaleString('en-IN')}.\nKindly assist me with styling and availability details.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-xs"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#C9A34A] group-hover:scale-110 transition-transform" />
-                  <span>02242792123</span>
+                  <MessageCircle className="w-4 h-4 fill-white" />
+                  <span>WhatsApp Styling Help</span>
                 </a>
 
+                {onBookVideoCall && (
+                  <button
+                    type="button"
+                    onClick={onBookVideoCall}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#0A1535]/20 hover:border-[#C9A34A] hover:bg-white rounded-full text-xs font-semibold text-[#0A1535] transition-all cursor-pointer shadow-xs"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-[#C9A34A]" />
+                    <span>Video Appointment</span>
+                  </button>
+                )}
+
                 <a
-                  href="mailto:care@zerelia.com"
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#0A1535]/20 hover:border-[#C9A34A] hover:bg-white rounded-full text-xs font-medium text-[#0A1535] transition-all cursor-pointer shadow-2xs group"
+                  href="tel:+917904757469"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#0A1535]/20 hover:border-[#C9A34A] hover:bg-white rounded-full text-xs font-semibold text-[#0A1535] transition-all cursor-pointer shadow-xs"
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#C9A34A] group-hover:scale-110 transition-transform" />
-                  <span>Mail us</span>
+                  <Phone className="w-3.5 h-3.5 text-[#C9A34A]" />
+                  <span>+91 79047 57469</span>
                 </a>
               </div>
             </div>
@@ -476,7 +518,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <article
                 key={item.id}
                 onClick={() => onSelectProduct(item)}
-                className="group flex flex-col bg-white border border-[#0A1535]/10 transition-all duration-500 cursor-pointer shadow-xs hover:shadow-md"
+                className="group flex flex-col bg-white border border-[#0A1535]/10 transition-all duration-500 cursor-pointer shadow-xs hover:shadow-md rounded-xl overflow-hidden"
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F4EFE6]">
                   <img
@@ -516,6 +558,54 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </section>
 
       </main>
+
+      {/* 4. Sticky Mobile Quick-Buy Bar (Visible strictly on mobile screens, floats right above mobile bottom nav) */}
+      <aside
+        aria-label="Mobile Quick Purchase Bar"
+        className="fixed bottom-14 left-0 right-0 z-40 md:hidden bg-[#0A1535]/95 backdrop-blur-md px-3.5 py-2.5 border-t border-[#C9A34A]/30 flex items-center justify-between gap-3 shadow-[0_-8px_25px_rgba(2,6,35,0.4)]"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] text-[#C9A34A] uppercase font-bold tracking-wider truncate">
+            {saree.name}
+          </p>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-bold text-sm text-[#FDFBF7]">
+              {formatDisplayPrice(saree.priceINR, currentCurrency)}
+            </span>
+            {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR && (
+              <span className="text-[10px] text-[#D9D4C8]/50 line-through">
+                {formatDisplayPrice(saree.originalPriceINR, currentCurrency)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="p-2.5 rounded-lg border border-[#C9A34A]/50 text-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all cursor-pointer"
+            aria-label="Add to cart"
+          >
+            {isAddedSuccess ? (
+              <Check className="w-4 h-4 text-emerald-400" />
+            ) : (
+              <ShoppingBag className="w-4 h-4" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onAddToCart(saree);
+              if (onBuyNow) onBuyNow(saree);
+            }}
+            className="px-4 py-2.5 rounded-lg bg-[#C9A34A] text-[#0A1535] font-bold text-xs uppercase tracking-wider hover:bg-[#D4AF37] transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+          >
+            <span>Buy Now</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </aside>
 
     </div>
   );
