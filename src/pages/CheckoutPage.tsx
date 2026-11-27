@@ -24,8 +24,11 @@ import {
   UploadCloud,
   Trash2,
   Clock,
-  Eye,
   Printer,
+  ShoppingBag,
+  Sparkles,
+  MapPin,
+  CreditCard,
 } from 'lucide-react';
 import { CartItem, CurrencyCode } from '../types';
 import { formatPrice } from '../data/sareesData';
@@ -83,6 +86,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [step1Error, setStep1Error] = useState<string | null>(null);
   const [step2Error, setStep2Error] = useState<string | null>(null);
 
+  // Mobile Order Summary Accordion State
+  const [isMobileSummaryOpen, setIsMobileSummaryOpen] = useState<boolean>(false);
+
   // Progressive Stepped Flow: 1 -> 2 -> 3
   const [currentStep, setCurrentStep] = useState<number>(1);
 
@@ -111,6 +117,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     } catch (e) {}
 
     setCurrentStep(2);
+    window.scrollTo({ top: 120, behavior: 'smooth' });
   };
 
   const handleContinueToStep3 = () => {
@@ -129,6 +136,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       return;
     }
     setCurrentStep(3);
+    window.scrollTo({ top: 120, behavior: 'smooth' });
   };
 
   // UPI Payment & Verification State
@@ -241,7 +249,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       payment_screenshot: paymentScreenshot || undefined,
       total_amount_inr: finalTotalINR,
       items: items,
-      status: 'pending_verification'
+      status: 'pending_verification',
     });
 
     // Scroll to top
@@ -256,7 +264,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // Atelier Helpline WhatsApp Order Notification Link (+91 79047 57469)
   const getWhatsAppSyncUrl = () => {
     const itemsSummary = items.map((i) => `${i.saree.name} (x${i.quantity})`).join(', ');
-    const paymentProofText = utrTransactionId.trim() ? `UTR: ${utrTransactionId.trim()}` : (paymentScreenshot ? 'Screenshot Uploaded' : 'UPI Transfer');
+    const paymentProofText = utrTransactionId.trim()
+      ? `UTR: ${utrTransactionId.trim()}`
+      : paymentScreenshot
+      ? 'Screenshot Uploaded'
+      : 'UPI Transfer';
     const message = `Namaste ZERÈLIA Atelier,\n\nI have placed an order on your boutique website.\n\n✦ Order ID: #${orderId}\n✦ Saree(s): ${itemsSummary}\n✦ Total Amount: ₹${finalTotalINR}\n✦ Payment Proof: ${paymentProofText}\n\n✦ Patron Name: ${customerName || 'Valued Patron'}\n✦ Email: ${customerEmail}\n✦ Delivery Address: ${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n✦ Mobile: +91 ${phone.replace(/\D/g, '').slice(-10)}\n\nPlease verify payment and confirm dispatch. Thank you!`;
     return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
@@ -268,44 +280,61 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // 1. Order Confirmed Success Screen
   if (orderConfirmed) {
     return (
-      <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535] pt-28 pb-20 px-4 sm:px-6">
-        <div className="max-w-xl mx-auto bg-white rounded-2xl border border-[#0A1535]/10 p-7 sm:p-10 text-center shadow-sm">
-          <div className="w-16 h-16 bg-[#0A1535] text-[#C9A34A] border border-[#C9A34A]/40 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-            <CheckCircle2 className="w-9 h-9 text-[#C9A34A]" />
+      <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535] pt-20 sm:pt-28 pb-24 px-4 sm:px-6">
+        <div className="max-w-xl mx-auto bg-white rounded-2xl sm:rounded-3xl border border-[#0A1535]/10 p-5 sm:p-10 text-center shadow-sm">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#0A1535] text-[#C9A34A] border border-[#C9A34A]/40 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+            <CheckCircle2 className="w-8 h-8 sm:w-9 sm:h-9 text-[#C9A34A]" />
           </div>
 
           {/* Verification Status Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-300 rounded-full text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-300 rounded-full text-amber-800 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider mb-3">
             <Clock className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
             <span>Payment Verification in Progress</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#0A1535] mb-2">
+          <h1 className="text-xl sm:text-3xl font-serif font-bold text-[#0A1535] mb-1.5">
             Order Successfully Placed!
           </h1>
-          <p className="text-xs text-[#0A1535]/65 mb-6 font-light">
+          <p className="text-xs text-[#0A1535]/65 mb-5 font-light">
             Order Reference: <span className="font-mono font-bold text-[#0A1535]">#{orderId}</span>
           </p>
 
-          <div className="p-5 bg-[#FDFBF7] border border-[#0A1535]/10 rounded-xl text-xs text-left space-y-2 mb-6">
-            <p><strong>Patron:</strong> {customerName || 'Valued Patron'}</p>
-            <p><strong>Email Receipt:</strong> <span className="font-mono text-[#0A1535]">{customerEmail}</span></p>
-            <p><strong>WhatsApp Mobile:</strong> +91 {phone.replace(/\D/g, '').slice(-10)}</p>
-            <p><strong>Delivery Address:</strong> {address}, {apartment ? `${apartment}, ` : ''}{city}, ${state} - {pincode}</p>
-            <p><strong>Total Amount:</strong> <span className="font-bold text-[#0A1535]">{formatPrice(finalTotalINR, currentCurrency)}</span></p>
-            
-            <div className="pt-2 border-t border-[#0A1535]/8 space-y-1">
+          <div className="p-4 sm:p-5 bg-[#FDFBF7] border border-[#0A1535]/10 rounded-xl text-xs text-left space-y-2 mb-5">
+            <p className="flex justify-between items-center pb-1.5 border-b border-[#0A1535]/8">
+              <span className="text-[#0A1535]/60">Patron:</span>
+              <strong className="text-[#0A1535]">{customerName || 'Valued Patron'}</strong>
+            </p>
+            <p className="flex justify-between items-center pb-1.5 border-b border-[#0A1535]/8">
+              <span className="text-[#0A1535]/60">Email Receipt:</span>
+              <span className="font-mono text-[#0A1535] truncate max-w-[200px]">{customerEmail}</span>
+            </p>
+            <p className="flex justify-between items-center pb-1.5 border-b border-[#0A1535]/8">
+              <span className="text-[#0A1535]/60">WhatsApp Mobile:</span>
+              <span className="font-mono font-semibold text-[#0A1535]">+91 {phone.replace(/\D/g, '').slice(-10)}</span>
+            </p>
+            <div className="pb-1.5 border-b border-[#0A1535]/8">
+              <span className="text-[#0A1535]/60 block mb-0.5">Delivery Destination:</span>
+              <span className="text-[#0A1535] font-medium leading-relaxed block">
+                {address}, {apartment ? `${apartment}, ` : ''}{city}, {state} - {pincode}
+              </span>
+            </div>
+            <p className="flex justify-between items-center pt-1">
+              <span className="text-[#0A1535]/70 font-semibold">Total Paid Amount:</span>
+              <span className="font-bold text-sm sm:text-base text-[#0A1535]">{formatPrice(finalTotalINR, currentCurrency)}</span>
+            </p>
+
+            <div className="pt-2 border-t border-[#0A1535]/8 space-y-1.5">
               <span className="text-[10px] uppercase font-bold text-[#0A1535]/70 block">Submitted Payment Verification:</span>
               {utrTransactionId.trim() && (
-                <p className="text-[#0A1535] flex items-center gap-1.5">
-                  <strong>Bank UTR:</strong>{' '}
+                <div className="flex items-center justify-between text-[#0A1535] bg-white p-2 rounded-lg border border-[#0A1535]/10">
+                  <span className="text-[11px] text-[#0A1535]/70">Bank UTR / Ref:</span>
                   <span className="font-mono font-bold text-[#C9A34A] bg-[#0A1535] px-2 py-0.5 rounded text-[11px]">
                     {utrTransactionId}
                   </span>
-                </p>
+                </div>
               )}
               {paymentScreenshot && (
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-emerald-500/30">
                   <div className="w-10 h-10 rounded border border-[#0A1535]/20 overflow-hidden bg-white shrink-0">
                     <img src={paymentScreenshot} alt="Uploaded Proof" className="w-full h-full object-cover" />
                   </div>
@@ -342,13 +371,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </button>
 
           {/* WhatsApp Direct Connect to Atelier Support Helpline */}
-          <div className="mb-6 p-4 bg-[#0A1535]/5 border border-[#C9A34A]/40 rounded-xl text-center space-y-3">
+          <div className="mb-5 p-3.5 sm:p-4 bg-[#0A1535]/5 border border-[#C9A34A]/40 rounded-xl text-center space-y-2.5">
             <div>
               <p className="text-xs text-[#0A1535] font-semibold flex items-center justify-center gap-1.5">
                 <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366]" />
                 <span>Atelier WhatsApp Support (+91 79047 57469)</span>
               </p>
-              <p className="text-[11px] text-[#0A1535]/70 mt-1 font-light">
+              <p className="text-[11px] text-[#0A1535]/70 mt-0.5 font-light">
                 Need urgent dispatch or want to share your payment proof directly with our team?
               </p>
             </div>
@@ -380,9 +409,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   // 2. Empty Cart Guard
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535] pt-32 pb-20 px-4 text-center">
-        <div className="max-w-md mx-auto bg-white rounded-2xl border border-[#0A1535]/10 p-10 shadow-xs">
-          <Package className="w-14 h-14 text-[#C9A34A]/50 mx-auto mb-3" />
+      <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535] pt-28 pb-20 px-4 text-center">
+        <div className="max-w-md mx-auto bg-white rounded-2xl border border-[#0A1535]/10 p-8 sm:p-10 shadow-xs">
+          <Package className="w-12 h-12 text-[#C9A34A]/50 mx-auto mb-3" />
           <h2 className="text-xl font-serif font-bold text-[#0A1535] mb-2">No items to checkout</h2>
           <p className="text-xs text-[#0A1535]/60 mb-6 font-light">Your shopping bag is currently empty.</p>
           <button
@@ -397,39 +426,225 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     );
   }
 
-  // 3. Full 2-Column Checkout Page
+  // 3. Full Responsive Checkout Page
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535] pt-24 sm:pt-28 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#0A1535] pt-20 sm:pt-28 pb-24 sm:pb-16">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         
         {/* Navigation Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#0A1535]/60 mb-8 pb-4 border-b border-[#0A1535]/10">
+        <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[#0A1535]/60 mb-4 sm:mb-6 pb-3 border-b border-[#0A1535]/10">
           <button
             type="button"
             onClick={onNavigateCart}
             className="hover:text-[#C9A34A] transition-colors cursor-pointer flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Cart</span>
+            <span>Return to Bag</span>
           </button>
-          <span>/</span>
-          <span className="text-[#0A1535] font-bold">Secure Checkout</span>
+          <div className="flex items-center gap-1.5 text-[#0A1535] font-bold">
+            <Lock className="w-3.5 h-3.5 text-[#C9A34A]" />
+            <span>Secure Checkout</span>
+          </div>
         </div>
 
-        {/* 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* MOBILE COLLAPSIBLE ORDER SUMMARY ACCORDION (Top on Mobile, Hidden on lg) */}
+        <div className="lg:hidden mb-5 bg-white rounded-2xl border border-[#0A1535]/10 shadow-2xs overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setIsMobileSummaryOpen(!isMobileSummaryOpen)}
+            className="w-full p-3.5 sm:p-4 flex items-center justify-between bg-[#FDFBF7] hover:bg-stone-50 transition-colors cursor-pointer text-left"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#0A1535] text-[#C9A34A] flex items-center justify-center shrink-0">
+                <ShoppingBag className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#0A1535]">
+                  <span>{isMobileSummaryOpen ? 'Hide' : 'Show'} Order Summary</span>
+                  {isMobileSummaryOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#C9A34A]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#C9A34A]" />
+                  )}
+                </div>
+                <p className="text-[11px] text-[#0A1535]/60 font-light">
+                  {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'} · Free Insured Express Delivery
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <span className="text-sm font-bold text-[#0A1535]">
+                {formatPrice(finalTotalINR, currentCurrency)}
+              </span>
+              <span className="block text-[9.5px] text-emerald-800 font-semibold uppercase tracking-wider">
+                Taxes Incl.
+              </span>
+            </div>
+          </button>
+
+          {/* Expandable Item List on Mobile */}
+          {isMobileSummaryOpen && (
+            <div className="p-4 border-t border-[#0A1535]/10 bg-white space-y-3.5 animate-fadeIn">
+              <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                {items.map((item) => (
+                  <div key={item.saree.id} className="flex gap-3 items-center pb-3 border-b border-[#0A1535]/8 last:border-b-0 last:pb-0">
+                    <div className="relative w-14 h-16 rounded-lg overflow-hidden bg-[#0A1535] shrink-0 border border-[#0A1535]/10">
+                      <img
+                        src={item.saree.image}
+                        alt={item.saree.name}
+                        className="w-full h-full object-cover object-center"
+                      />
+                      <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#0A1535] text-[#C9A34A] text-[9px] font-bold flex items-center justify-center border border-[#C9A34A]/40 shadow-xs">
+                        {item.quantity}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[9px] uppercase tracking-wider text-[#C9A34A] font-semibold">
+                        {item.saree.category}
+                      </p>
+                      <h4 className="text-xs font-serif font-bold text-[#0A1535] truncate">
+                        {item.saree.name}
+                      </h4>
+                      <p className="text-[10px] text-[#0A1535]/50 truncate mt-0.5">
+                        {item.saree.fabric} · Handcrafted
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-xs font-bold text-[#0A1535]">
+                        {formatPrice(item.saree.priceINR * item.quantity, currentCurrency)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2 border-t border-[#0A1535]/10 space-y-1.5 text-xs text-[#0A1535]/70">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span className="font-semibold text-[#0A1535]">{formatPrice(subtotalINR, currentCurrency)}</span>
+                </div>
+                <div className="flex justify-between items-center text-emerald-800">
+                  <span className="flex items-center gap-1 text-[11px]">
+                    <Truck className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>Express Air Shipping</span>
+                  </span>
+                  <span className="font-bold text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
+                    FREE
+                  </span>
+                </div>
+                <div className="border-t border-[#0A1535]/10 pt-2 flex justify-between items-baseline">
+                  <span className="font-bold text-[#0A1535]">Total Amount</span>
+                  <span className="text-base font-bold text-[#0A1535]">{formatPrice(finalTotalINR, currentCurrency)}</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 3-STEP PROGRESS STEPPER (Mobile & Desktop) */}
+        <div className="mb-5 sm:mb-8 bg-white rounded-2xl border border-[#0A1535]/10 p-3 sm:p-4 shadow-2xs">
+          <div className="flex items-center justify-between">
+            {/* Step 1 */}
+            <button
+              type="button"
+              onClick={() => currentStep > 1 && setCurrentStep(1)}
+              className={`flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+                currentStep === 1
+                  ? 'text-[#0A1535] font-bold'
+                  : currentStep > 1
+                  ? 'text-emerald-700 font-semibold'
+                  : 'text-[#0A1535]/40'
+              }`}
+            >
+              <div
+                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  currentStep > 1
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : currentStep === 1
+                    ? 'bg-[#0A1535] text-[#C9A34A] ring-2 ring-[#C9A34A]/40 shadow-xs'
+                    : 'bg-stone-100 text-stone-400'
+                }`}
+              >
+                {currentStep > 1 ? <Check className="w-3.5 h-3.5" /> : '1'}
+              </div>
+              <span className="text-[11px] sm:text-xs">Contact</span>
+            </button>
+
+            <div
+              className={`flex-1 h-0.5 mx-2 sm:mx-3 transition-colors ${
+                currentStep > 1 ? 'bg-emerald-600' : 'bg-stone-200'
+              }`}
+            />
+
+            {/* Step 2 */}
+            <button
+              type="button"
+              onClick={() => currentStep > 2 && setCurrentStep(2)}
+              disabled={currentStep < 2}
+              className={`flex items-center gap-1.5 sm:gap-2 transition-all ${
+                currentStep === 2
+                  ? 'text-[#0A1535] font-bold'
+                  : currentStep > 2
+                  ? 'text-emerald-700 font-semibold cursor-pointer'
+                  : 'text-[#0A1535]/40 cursor-not-allowed'
+              }`}
+            >
+              <div
+                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  currentStep > 2
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : currentStep === 2
+                    ? 'bg-[#0A1535] text-[#C9A34A] ring-2 ring-[#C9A34A]/40 shadow-xs'
+                    : 'bg-stone-100 text-stone-400'
+                }`}
+              >
+                {currentStep > 2 ? <Check className="w-3.5 h-3.5" /> : '2'}
+              </div>
+              <span className="text-[11px] sm:text-xs">Delivery</span>
+            </button>
+
+            <div
+              className={`flex-1 h-0.5 mx-2 sm:mx-3 transition-colors ${
+                currentStep > 2 ? 'bg-emerald-600' : 'bg-stone-200'
+              }`}
+            />
+
+            {/* Step 3 */}
+            <div
+              className={`flex items-center gap-1.5 sm:gap-2 ${
+                currentStep === 3 ? 'text-[#0A1535] font-bold' : 'text-[#0A1535]/40'
+              }`}
+            >
+              <div
+                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  currentStep === 3
+                    ? 'bg-[#0A1535] text-[#C9A34A] ring-2 ring-[#C9A34A]/40 shadow-xs'
+                    : 'bg-stone-100 text-stone-400'
+                }`}
+              >
+                3
+              </div>
+              <span className="text-[11px] sm:text-xs">Payment</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 2-Column Grid (Left Form / Right Summary on Desktop) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
           
           {/* LEFT COLUMN: Contact, Address & Direct UPI Transfer (7 Cols) */}
           <div className="lg:col-span-7">
-            <form onSubmit={handleSubmitOrder} className="space-y-6 sm:space-y-8">
+            <form onSubmit={handleSubmitOrder} className="space-y-4 sm:space-y-6">
               
               {/* STEP 1: Patron & Contact Information */}
-              <section className="bg-white rounded-2xl border border-[#0A1535]/10 p-5 sm:p-7 shadow-2xs transition-all">
+              <section className="bg-white rounded-2xl border border-[#0A1535]/10 p-4 sm:p-7 shadow-2xs transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-base sm:text-lg font-serif font-bold text-[#0A1535] flex items-center gap-2">
-                    <span className={`w-6 h-6 rounded-full text-xs font-sans font-bold flex items-center justify-center ${
-                      currentStep > 1 ? 'bg-emerald-600 text-white' : 'bg-[#0A1535] text-[#C9A34A]'
-                    }`}>
+                  <h2 className="text-sm sm:text-lg font-serif font-bold text-[#0A1535] flex items-center gap-2">
+                    <span
+                      className={`w-6 h-6 rounded-full text-xs font-sans font-bold flex items-center justify-center ${
+                        currentStep > 1 ? 'bg-emerald-600 text-white' : 'bg-[#0A1535] text-[#C9A34A]'
+                      }`}
+                    >
                       {currentStep > 1 ? <Check className="w-3.5 h-3.5" /> : '1'}
                     </span>
                     <span>Patron &amp; Contact Details</span>
@@ -449,8 +664,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
                 {currentStep === 1 ? (
                   <>
-                    <p className="text-xs text-[#0A1535]/60 mb-4 font-light">
-                      Order invoice will be sent to your Email, and dispatch tracking with cedar-box packing updates will be sent to your WhatsApp.
+                    <p className="text-[11px] sm:text-xs text-[#0A1535]/65 mb-4 font-light leading-relaxed">
+                      Invoice sent to your Email, and dispatch tracking with cedar-box packing updates sent to your WhatsApp.
                     </p>
 
                     <div className="space-y-3.5">
@@ -469,7 +684,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                               if (step1Error) setStep1Error(null);
                             }}
                             placeholder="e.g. Sriram"
-                            className={`w-full bg-[#FDFBF7] border rounded-xl p-3 pl-9 text-xs text-[#0A1535] focus:outline-none transition-colors font-medium ${
+                            className={`w-full bg-[#FDFBF7] border rounded-xl p-3 pl-9 text-base sm:text-xs text-[#0A1535] focus:outline-none transition-colors font-medium ${
                               step1Error && !customerName.trim()
                                 ? 'border-rose-500 bg-rose-50/30 ring-1 ring-rose-400'
                                 : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
@@ -495,14 +710,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                                 if (step1Error) setStep1Error(null);
                               }}
                               placeholder="patron@example.com"
-                              className={`w-full bg-[#FDFBF7] border rounded-xl p-3 pl-9 text-xs text-[#0A1535] focus:outline-none transition-colors ${
+                              className={`w-full bg-[#FDFBF7] border rounded-xl p-3 pl-9 text-base sm:text-xs text-[#0A1535] focus:outline-none transition-colors ${
                                 step1Error && (!customerEmail.trim() || !customerEmail.includes('@') || !customerEmail.includes('.'))
                                   ? 'border-rose-500 bg-rose-50/30 ring-1 ring-rose-400'
                                   : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
                               }`}
                             />
                           </div>
-                          <p className="text-[10px] text-[#0A1535]/50 mt-1">Official invoice &amp; receipt will be sent here.</p>
+                          <p className="text-[10px] text-[#0A1535]/50 mt-1">Official invoice &amp; receipt sent here.</p>
                         </div>
 
                         {/* Compulsory WhatsApp Mobile */}
@@ -518,20 +733,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                               type="tel"
                               required
                               maxLength={10}
+                              inputMode="numeric"
+                              pattern="[0-9]*"
                               value={phone}
                               onChange={(e) => {
                                 setPhone(e.target.value.replace(/\D/g, ''));
                                 if (step1Error) setStep1Error(null);
                               }}
                               placeholder="98765 43210"
-                              className={`w-full bg-[#FDFBF7] border rounded-xl p-3 pl-11 text-xs font-semibold text-[#0A1535] focus:outline-none transition-colors ${
+                              className={`w-full bg-[#FDFBF7] border rounded-xl p-3 pl-11 text-base sm:text-xs font-semibold text-[#0A1535] focus:outline-none transition-colors ${
                                 step1Error && phone.replace(/\D/g, '').length < 10
                                   ? 'border-rose-500 bg-rose-50/30 ring-1 ring-rose-400'
                                   : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
                               }`}
                             />
                           </div>
-                          <p className="text-[10px] text-emerald-800 font-medium mt-1">Instant order bill &amp; live delivery dispatch updates via WhatsApp.</p>
+                          <p className="text-[10px] text-emerald-800 font-medium mt-1">Instant order bill &amp; tracking updates via WhatsApp.</p>
                         </div>
                       </div>
 
@@ -546,7 +763,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         <button
                           type="button"
                           onClick={handleContinueToStep2}
-                          className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[#0A1535] to-[#12224D] text-[#C9A34A] hover:text-[#FDFBF7] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+                          className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#0A1535] to-[#12224D] text-[#C9A34A] hover:text-[#FDFBF7] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
                         >
                           <span>Continue to Delivery Address</span>
                           <ArrowRight className="w-4 h-4" />
@@ -566,16 +783,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </section>
 
               {/* STEP 2: Delivery Destination */}
-              <section className="bg-white rounded-2xl border border-[#0A1535]/10 p-5 sm:p-7 shadow-2xs transition-all">
+              <section className="bg-white rounded-2xl border border-[#0A1535]/10 p-4 sm:p-7 shadow-2xs transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-base sm:text-lg font-serif font-bold text-[#0A1535] flex items-center gap-2">
-                    <span className={`w-6 h-6 rounded-full text-xs font-sans font-bold flex items-center justify-center ${
-                      currentStep > 2
-                        ? 'bg-emerald-600 text-white'
-                        : currentStep === 2
-                        ? 'bg-[#0A1535] text-[#C9A34A]'
-                        : 'bg-[#0A1535]/20 text-[#0A1535]/60'
-                    }`}>
+                  <h2 className="text-sm sm:text-lg font-serif font-bold text-[#0A1535] flex items-center gap-2">
+                    <span
+                      className={`w-6 h-6 rounded-full text-xs font-sans font-bold flex items-center justify-center ${
+                        currentStep > 2
+                          ? 'bg-emerald-600 text-white'
+                          : currentStep === 2
+                          ? 'bg-[#0A1535] text-[#C9A34A]'
+                          : 'bg-[#0A1535]/20 text-[#0A1535]/60'
+                      }`}
+                    >
                       {currentStep > 2 ? <Check className="w-3.5 h-3.5" /> : '2'}
                     </span>
                     <span>Delivery Address</span>
@@ -591,9 +810,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       <span>Edit</span>
                     </button>
                   ) : currentStep < 2 ? (
-                    <span className="text-[11px] text-[#0A1535]/50 flex items-center gap-1 font-medium">
+                    <span className="text-[10px] sm:text-[11px] text-[#0A1535]/50 flex items-center gap-1 font-medium">
                       <Lock className="w-3.5 h-3.5" />
-                      <span>Complete Step 1 to unlock</span>
+                      <span>Complete Step 1</span>
                     </span>
                   ) : null}
                 </div>
@@ -613,7 +832,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                           if (step2Error) setStep2Error(null);
                         }}
                         placeholder="e.g. Flat 3B, Sri Meenakshi Apartments, 4th Cross Street"
-                        className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-xs text-[#0A1535] focus:outline-none transition-colors ${
+                        className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-base sm:text-xs text-[#0A1535] focus:outline-none transition-colors ${
                           step2Error && !address.trim()
                             ? 'border-rose-500 bg-rose-50/30 ring-1 ring-rose-400'
                             : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
@@ -630,7 +849,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         value={apartment}
                         onChange={(e) => setApartment(e.target.value)}
                         placeholder="e.g. Near Temple / Opposite Park"
-                        className="w-full bg-[#FDFBF7] border border-[#0A1535]/20 rounded-xl p-3 text-xs text-[#0A1535] focus:border-[#C9A34A] focus:outline-none transition-colors"
+                        className="w-full bg-[#FDFBF7] border border-[#0A1535]/20 rounded-xl p-3 text-base sm:text-xs text-[#0A1535] focus:border-[#C9A34A] focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -648,7 +867,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                             if (step2Error) setStep2Error(null);
                           }}
                           placeholder="e.g. Chennai"
-                          className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-xs text-[#0A1535] focus:outline-none transition-colors ${
+                          className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-base sm:text-xs text-[#0A1535] focus:outline-none transition-colors ${
                             step2Error && !city.trim()
                               ? 'border-rose-500 bg-rose-50/30 ring-1 ring-rose-400'
                               : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
@@ -662,7 +881,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         <select
                           value={state}
                           onChange={(e) => setState(e.target.value)}
-                          className="w-full bg-[#FDFBF7] border border-[#0A1535]/20 rounded-xl p-3 text-xs text-[#0A1535] focus:border-[#C9A34A] focus:outline-none transition-colors cursor-pointer"
+                          className="w-full bg-[#FDFBF7] border border-[#0A1535]/20 rounded-xl p-3 text-base sm:text-xs text-[#0A1535] focus:border-[#C9A34A] focus:outline-none transition-colors cursor-pointer"
                         >
                           <option value="Tamil Nadu">Tamil Nadu</option>
                           <option value="Karnataka">Karnataka</option>
@@ -682,13 +901,15 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                           type="text"
                           required
                           maxLength={6}
+                          inputMode="numeric"
+                          pattern="[0-9]*"
                           value={pincode}
                           onChange={(e) => {
                             setPincode(e.target.value.replace(/\D/g, ''));
                             if (step2Error) setStep2Error(null);
                           }}
                           placeholder="600028"
-                          className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-xs text-[#0A1535] focus:outline-none transition-colors font-mono ${
+                          className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-base sm:text-xs text-[#0A1535] focus:outline-none transition-colors font-mono ${
                             step2Error && pincode.replace(/\D/g, '').length !== 6
                               ? 'border-rose-500 bg-rose-50/30 ring-1 ring-rose-400'
                               : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
@@ -715,7 +936,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       <button
                         type="button"
                         onClick={handleContinueToStep3}
-                        className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-[#0A1535] to-[#12224D] text-[#C9A34A] hover:text-[#FDFBF7] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
+                        className="flex-1 sm:flex-none px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#0A1535] to-[#12224D] text-[#C9A34A] hover:text-[#FDFBF7] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer"
                       >
                         <span>Continue to Payment</span>
                         <ArrowRight className="w-4 h-4" />
@@ -731,24 +952,26 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </section>
 
               {/* STEP 3: Direct UPI Payment System (No COD) */}
-              <section className="bg-white rounded-2xl border border-[#0A1535]/10 p-5 sm:p-7 shadow-2xs transition-all">
+              <section className="bg-white rounded-2xl border border-[#0A1535]/10 p-4 sm:p-7 shadow-2xs transition-all">
                 <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#0A1535]/10">
-                  <h2 className="text-base sm:text-lg font-serif font-bold text-[#0A1535] flex items-center gap-2">
-                    <span className={`w-6 h-6 rounded-full text-xs font-sans font-bold flex items-center justify-center ${
-                      currentStep === 3 ? 'bg-[#0A1535] text-[#C9A34A]' : 'bg-[#0A1535]/20 text-[#0A1535]/60'
-                    }`}>
+                  <h2 className="text-sm sm:text-lg font-serif font-bold text-[#0A1535] flex items-center gap-2">
+                    <span
+                      className={`w-6 h-6 rounded-full text-xs font-sans font-bold flex items-center justify-center ${
+                        currentStep === 3 ? 'bg-[#0A1535] text-[#C9A34A]' : 'bg-[#0A1535]/20 text-[#0A1535]/60'
+                      }`}
+                    >
                       3
                     </span>
                     <span>Pay via UPI (Direct Transfer)</span>
                   </h2>
 
                   {currentStep < 3 ? (
-                    <span className="text-[11px] text-[#0A1535]/50 flex items-center gap-1 font-medium">
+                    <span className="text-[10px] sm:text-[11px] text-[#0A1535]/50 flex items-center gap-1 font-medium">
                       <Lock className="w-3.5 h-3.5" />
-                      <span>Enter address to unlock</span>
+                      <span>Address required</span>
                     </span>
                   ) : (
-                    <span className="text-[10px] uppercase font-bold text-[#C9A34A] bg-[#0A1535] px-2.5 py-1 rounded-md">
+                    <span className="text-[9px] sm:text-[10px] uppercase font-bold text-[#C9A34A] bg-[#0A1535] px-2 sm:px-2.5 py-1 rounded-md">
                       Prepaid Only · No COD
                     </span>
                   )}
@@ -756,262 +979,257 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
                 {currentStep === 3 ? (
                   <>
-
-                {/* Friendly Direct Payment Card */}
-                <div className="bg-[#FDFBF7] rounded-xl border border-[#0A1535]/15 p-4 sm:p-5 space-y-4">
-                  <div>
-                    <p className="text-xs text-[#0A1535]/80 font-medium">
-                      Dear {customerName || 'Valued Patron'},
-                    </p>
-                    <p className="text-xs text-[#0A1535] font-bold mt-1">
-                      This is our official UPI ID:
-                    </p>
-                  </div>
-
-                  {/* Copyable UPI Box */}
-                  <div className="flex items-center justify-between bg-white border border-[#0A1535]/20 rounded-xl p-3 shadow-2xs">
-                    <span className="font-mono font-bold text-xs sm:text-sm text-[#0A1535] select-all">
-                      {SELLER_UPI_ID}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCopyUpi}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0A1535] hover:bg-[#0E1E4A] text-[#C9A34A] text-xs font-bold rounded-lg transition-colors cursor-pointer"
-                      title="Copy UPI ID"
-                    >
-                      {copiedUpi ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-[#C9A34A]" />
-                          <span>Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy UPI ID</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Payment Prompt Text */}
-                  <div className="text-xs text-[#0A1535]/80 space-y-1">
-                    <p>
-                      Can you send <strong className="text-[#0A1535] font-bold text-sm">{formatPrice(finalTotalINR, currentCurrency)}</strong> to our UPI ID and confirm the transaction ID below?
-                    </p>
-                    <div className="flex items-center gap-2 pt-1">
-                      <span className="text-[11px] font-semibold text-[#0A1535]/60">Supports:</span>
-                      <span className="px-2 py-0.5 bg-white border border-stone-200 rounded text-[10px] font-bold text-[#0A1535]">GPay</span>
-                      <span className="px-2 py-0.5 bg-white border border-stone-200 rounded text-[10px] font-bold text-[#0A1535]">PhonePe</span>
-                      <span className="px-2 py-0.5 bg-white border border-stone-200 rounded text-[10px] font-bold text-[#0A1535]">Paytm</span>
-                      <span className="px-2 py-0.5 bg-white border border-stone-200 rounded text-[10px] font-bold text-[#0A1535]">BHIM</span>
-                    </div>
-                  </div>
-
-                  {/* Collapsible QR Code Box */}
-                  <div className="border border-[#0A1535]/15 rounded-xl bg-white overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setIsQrExpanded(!isQrExpanded)}
-                      className="w-full p-3 flex items-center justify-between text-xs font-bold text-[#0A1535] hover:bg-stone-50 transition-colors cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        <QrCode className="w-4 h-4 text-[#C9A34A]" />
-                        <span>Scan QR Code &amp; Pay ({formatPrice(finalTotalINR, currentCurrency)})</span>
-                      </span>
-                      {isQrExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                    </button>
-
-                    {isQrExpanded && (
-                      <div className="p-4 pt-1 flex flex-col items-center justify-center border-t border-[#0A1535]/10 bg-[#FDFBF7]">
-                        <img
-                          src={qrCodeUrl}
-                          alt="Scan to Pay via UPI"
-                          className="w-48 h-48 rounded-xl border-2 border-[#0A1535] shadow-xs my-2"
-                        />
-                        <p className="text-[11px] text-[#0A1535]/70 text-center font-light">
-                          Scan using GPay, PhonePe, Paytm or any UPI App to pay {formatPrice(finalTotalINR, currentCurrency)}
+                    {/* Friendly Direct Payment Card */}
+                    <div className="bg-[#FDFBF7] rounded-xl border border-[#0A1535]/15 p-3.5 sm:p-5 space-y-4">
+                      <div>
+                        <p className="text-xs text-[#0A1535]/80 font-medium">
+                          Dear {customerName || 'Valued Patron'},
+                        </p>
+                        <p className="text-xs text-[#0A1535] font-bold mt-0.5">
+                          This is our official UPI ID:
                         </p>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Mobile One-Click UPI App Launchers */}
-                  <div className="pt-1">
-                    <p className="text-[11px] font-semibold text-[#0A1535]/70 mb-2">
-                      Paying from mobile? Tap to open UPI App directly:
-                    </p>
-                    <div className="grid grid-cols-3 gap-2">
-                      <a
-                        href={upiDeepLink}
-                        className="py-2.5 px-2 bg-white border border-[#0A1535]/20 hover:border-[#C9A34A] rounded-xl text-center text-xs font-bold text-[#0A1535] shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1"
-                      >
-                        <span>GPay</span>
-                      </a>
-                      <a
-                        href={upiDeepLink}
-                        className="py-2.5 px-2 bg-white border border-[#0A1535]/20 hover:border-[#C9A34A] rounded-xl text-center text-xs font-bold text-[#0A1535] shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1"
-                      >
-                        <span>PhonePe</span>
-                      </a>
-                      <a
-                        href={upiDeepLink}
-                        className="py-2.5 px-2 bg-white border border-[#0A1535]/20 hover:border-[#C9A34A] rounded-xl text-center text-xs font-bold text-[#0A1535] shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1"
-                      >
-                        <span>Paytm</span>
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* Explanatory Note */}
-                  <div className="p-3 bg-white border border-[#0A1535]/10 rounded-xl text-[11px] text-[#0A1535]/70 leading-relaxed font-light">
-                    Since we operate as an exclusive artisanal boutique, we use direct UPI settlement. Your saree is 100% reserved and dispatched immediately upon verifying your transaction.
-                  </div>
-                </div>
-
-                {/* STEP 4: Payment Verification Proof (Transaction ID OR Screenshot) */}
-                <div className="mt-5 space-y-4 pt-4 border-t border-[#0A1535]/10">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#0A1535]">
-                        Payment Verification Proof *
-                      </label>
-                      <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                        Any 1 Compulsory
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#0A1535]/60 mt-0.5 font-light">
-                      Enter your UPI 12-digit UTR ID <strong>OR</strong> upload your payment screenshot after completing UPI transfer.
-                    </p>
-                  </div>
-
-                  {/* Option A: UPI Transaction / UTR ID */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-[#0A1535]">Option A: UPI Transaction ID / UTR</span>
-                      <span className="text-[#0A1535]/50 text-[10px]">12-Digit Reference</span>
-                    </div>
-                    <input
-                      type="text"
-                      value={utrTransactionId}
-                      onChange={(e) => {
-                        setUtrTransactionId(e.target.value.trim());
-                        if (paymentProofError) setPaymentProofError(null);
-                      }}
-                      placeholder="e.g. 432198765432 or Ref ID from UPI app"
-                      className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-xs font-mono font-bold text-[#0A1535] focus:outline-none transition-colors ${
-                        paymentProofError && !utrTransactionId.trim() && !paymentScreenshot
-                          ? 'border-rose-400 bg-rose-50/20'
-                          : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
-                      }`}
-                    />
-                  </div>
-
-                  {/* OR Divider */}
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 h-px bg-[#0A1535]/15" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#0A1535]/60 bg-[#FDFBF7] px-2.5 py-0.5 rounded-full border border-[#0A1535]/15">
-                      OR
-                    </span>
-                    <div className="flex-1 h-px bg-[#0A1535]/15" />
-                  </div>
-
-                  {/* Option B: Upload Payment Screenshot */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-[#0A1535]">Option B: Upload Payment Screenshot</span>
-                      <span className="text-[#0A1535]/50 text-[10px]">GPay / PhonePe / Paytm</span>
-                    </div>
-
-                    {!paymentScreenshot ? (
-                      <label className={`block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all hover:bg-[#FDFBF7] ${
-                        paymentProofError && !utrTransactionId.trim() && !paymentScreenshot
-                          ? 'border-rose-400 bg-rose-50/20'
-                          : 'border-[#0A1535]/20 hover:border-[#C9A34A]'
-                      }`}>
-                        <UploadCloud className="w-6 h-6 text-[#C9A34A] mx-auto mb-1.5" />
-                        <span className="text-xs font-bold text-[#0A1535] block">
-                          Click to Upload UPI Payment Screenshot
+                      {/* Copyable UPI Box */}
+                      <div className="flex items-center justify-between bg-white border border-[#0A1535]/20 rounded-xl p-2.5 sm:p-3 shadow-2xs gap-2">
+                        <span className="font-mono font-bold text-xs sm:text-sm text-[#0A1535] select-all truncate">
+                          {SELLER_UPI_ID}
                         </span>
-                        <span className="text-[10px] text-[#0A1535]/50 mt-0.5 block">
-                          PNG, JPG, JPEG or WEBP (Max 5MB)
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={handleScreenshotUpload}
-                        />
-                      </label>
-                    ) : (
-                      <div className="p-3 bg-[#FDFBF7] border border-emerald-500/40 rounded-xl flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-12 h-14 rounded-lg overflow-hidden border border-[#0A1535]/15 bg-white shrink-0">
-                            <img
-                              src={paymentScreenshot}
-                              alt="Payment Screenshot Preview"
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-bold">
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>Screenshot Attached</span>
-                            </div>
-                            <p className="text-[10px] text-[#0A1535]/60 truncate font-mono mt-0.5">
-                              {screenshotFileName || 'payment-receipt.png'}
-                            </p>
-                          </div>
-                        </div>
                         <button
                           type="button"
-                          onClick={handleRemoveScreenshot}
-                          className="p-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                          onClick={handleCopyUpi}
+                          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0A1535] hover:bg-[#0E1E4A] text-[#C9A34A] text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                          title="Copy UPI ID"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span className="text-[10px]">Remove</span>
+                          {copiedUpi ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#C9A34A]" />
+                              <span>Copied!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Copy UPI</span>
+                            </>
+                          )}
                         </button>
                       </div>
-                    )}
-                  </div>
 
-                  {paymentProofError && (
-                    <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-700 font-semibold flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                      <span>{paymentProofError}</span>
+                      {/* 1-Tap Mobile UPI App Launchers */}
+                      <div className="pt-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#0A1535] mb-2 flex items-center gap-1.5">
+                          <Smartphone className="w-3.5 h-3.5 text-[#C9A34A]" />
+                          <span>Tap to Pay directly in your UPI App:</span>
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          <a
+                            href={upiDeepLink}
+                            className="py-3 px-2 bg-white border border-[#0A1535]/20 hover:border-[#C9A34A] active:scale-95 rounded-xl text-center text-xs font-bold text-[#0A1535] shadow-2xs hover:shadow-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1"
+                          >
+                            <span>GPay</span>
+                          </a>
+                          <a
+                            href={upiDeepLink}
+                            className="py-3 px-2 bg-white border border-[#0A1535]/20 hover:border-[#C9A34A] active:scale-95 rounded-xl text-center text-xs font-bold text-[#0A1535] shadow-2xs hover:shadow-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1"
+                          >
+                            <span>PhonePe</span>
+                          </a>
+                          <a
+                            href={upiDeepLink}
+                            className="py-3 px-2 bg-white border border-[#0A1535]/20 hover:border-[#C9A34A] active:scale-95 rounded-xl text-center text-xs font-bold text-[#0A1535] shadow-2xs hover:shadow-xs transition-all flex flex-col sm:flex-row items-center justify-center gap-1"
+                          >
+                            <span>Paytm</span>
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Payment Prompt Text */}
+                      <div className="text-xs text-[#0A1535]/80 space-y-1">
+                        <p>
+                          Send <strong className="text-[#0A1535] font-bold text-sm">{formatPrice(finalTotalINR, currentCurrency)}</strong> using any UPI app above, then enter your UTR ID or upload screenshot below.
+                        </p>
+                      </div>
+
+                      {/* Collapsible QR Code Box for Desktop or 2nd Device */}
+                      <div className="border border-[#0A1535]/15 rounded-xl bg-white overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setIsQrExpanded(!isQrExpanded)}
+                          className="w-full p-3 flex items-center justify-between text-xs font-bold text-[#0A1535] hover:bg-stone-50 transition-colors cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2">
+                            <QrCode className="w-4 h-4 text-[#C9A34A]" />
+                            <span>Scan QR Code instead ({formatPrice(finalTotalINR, currentCurrency)})</span>
+                          </span>
+                          {isQrExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                        </button>
+
+                        {isQrExpanded && (
+                          <div className="p-4 pt-1 flex flex-col items-center justify-center border-t border-[#0A1535]/10 bg-[#FDFBF7]">
+                            <img
+                              src={qrCodeUrl}
+                              alt="Scan to Pay via UPI"
+                              className="w-44 h-44 sm:w-48 sm:h-48 rounded-xl border-2 border-[#0A1535] shadow-xs my-2"
+                            />
+                            <p className="text-[11px] text-[#0A1535]/70 text-center font-light">
+                              Scan using GPay, PhonePe, Paytm or BHIM to pay {formatPrice(finalTotalINR, currentCurrency)}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Explanatory Note */}
+                      <div className="p-2.5 sm:p-3 bg-white border border-[#0A1535]/10 rounded-xl text-[10.5px] sm:text-[11px] text-[#0A1535]/70 leading-relaxed font-light">
+                        Since we operate as an exclusive artisanal boutique, we use direct UPI settlement. Your saree is 100% reserved and dispatched upon verifying your transaction.
+                      </div>
                     </div>
-                  )}
+
+                    {/* PAYMENT VERIFICATION PROOF (UTR OR SCREENSHOT) */}
+                    <div className="mt-5 space-y-4 pt-4 border-t border-[#0A1535]/10">
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-[#0A1535]">
+                            Payment Verification Proof *
+                          </label>
+                          <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            Any 1 Required
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#0A1535]/65 mt-0.5 font-light">
+                          Enter your UPI 12-digit UTR ID <strong>OR</strong> upload payment screenshot.
+                        </p>
+                      </div>
+
+                      {/* Option A: UPI Transaction / UTR ID */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-[#0A1535]">Option A: UPI Transaction ID / UTR</span>
+                          <span className="text-[#0A1535]/50 text-[10px]">12-Digit Reference</span>
+                        </div>
+                        <input
+                          type="text"
+                          value={utrTransactionId}
+                          onChange={(e) => {
+                            setUtrTransactionId(e.target.value.trim());
+                            if (paymentProofError) setPaymentProofError(null);
+                          }}
+                          placeholder="e.g. 432198765432 or Ref ID from UPI app"
+                          className={`w-full bg-[#FDFBF7] border rounded-xl p-3 text-base sm:text-xs font-mono font-bold text-[#0A1535] focus:outline-none transition-colors ${
+                            paymentProofError && !utrTransactionId.trim() && !paymentScreenshot
+                              ? 'border-rose-400 bg-rose-50/20'
+                              : 'border-[#0A1535]/20 focus:border-[#C9A34A]'
+                          }`}
+                        />
+                      </div>
+
+                      {/* OR Divider */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-px bg-[#0A1535]/15" />
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#0A1535]/60 bg-[#FDFBF7] px-2.5 py-0.5 rounded-full border border-[#0A1535]/15">
+                          OR
+                        </span>
+                        <div className="flex-1 h-px bg-[#0A1535]/15" />
+                      </div>
+
+                      {/* Option B: Upload Payment Screenshot */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-[#0A1535]">Option B: Upload Payment Screenshot</span>
+                          <span className="text-[#0A1535]/50 text-[10px]">GPay / PhonePe / Paytm</span>
+                        </div>
+
+                        {!paymentScreenshot ? (
+                          <label
+                            className={`block border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all hover:bg-[#FDFBF7] ${
+                              paymentProofError && !utrTransactionId.trim() && !paymentScreenshot
+                                ? 'border-rose-400 bg-rose-50/20'
+                                : 'border-[#0A1535]/20 hover:border-[#C9A34A]'
+                            }`}
+                          >
+                            <UploadCloud className="w-6 h-6 text-[#C9A34A] mx-auto mb-1.5" />
+                            <span className="text-xs font-bold text-[#0A1535] block">
+                              Tap to Upload Payment Screenshot
+                            </span>
+                            <span className="text-[10px] text-[#0A1535]/50 mt-0.5 block">
+                              PNG, JPG, JPEG or WEBP (Max 5MB)
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={handleScreenshotUpload}
+                            />
+                          </label>
+                        ) : (
+                          <div className="p-3 bg-[#FDFBF7] border border-emerald-500/40 rounded-xl flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-12 h-14 rounded-lg overflow-hidden border border-[#0A1535]/15 bg-white shrink-0">
+                                <img
+                                  src={paymentScreenshot}
+                                  alt="Payment Screenshot Preview"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-bold">
+                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                  <span>Screenshot Attached</span>
+                                </div>
+                                <p className="text-[10px] text-[#0A1535]/60 truncate font-mono mt-0.5">
+                                  {screenshotFileName || 'payment-receipt.png'}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleRemoveScreenshot}
+                              className="p-1.5 text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span className="text-[10px]">Remove</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {paymentProofError && (
+                        <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-700 font-semibold flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                          <span>{paymentProofError}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Submit CTA inside Step 3 */}
+                    <div className="pt-4 mt-5 border-t border-[#0A1535]/10">
+                      <button
+                        type="submit"
+                        className="w-full py-4 bg-[#0A1535] text-[#C9A34A] border border-[#C9A34A]/40 hover:bg-[#0E1E4A] font-bold text-xs sm:text-sm tracking-widest uppercase rounded-xl shadow-md transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                      >
+                        <Lock className="w-4 h-4" />
+                        <span>Confirm Payment &amp; Place Order · {formatPrice(finalTotalINR, currentCurrency)}</span>
+                      </button>
+
+                      <p className="text-center text-[10.5px] sm:text-[11px] text-[#0A1535]/60 mt-3 flex items-center justify-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#C9A34A]" />
+                        <span>100% Handloom Authenticity Guarantee · Verified by ZERÈLIA Atelier</span>
+                      </p>
+                    </div>
+                  </>
+                ) : null}
+              </section>
+
+              {formError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
+                  {formError}
                 </div>
-
-                {/* Submit CTA inside Step 3 */}
-                <div className="pt-4 mt-5 border-t border-[#0A1535]/10">
-                  <button
-                    type="submit"
-                    className="w-full py-4.5 bg-[#0A1535] text-[#C9A34A] border border-[#C9A34A]/40 hover:bg-[#0E1E4A] font-bold text-xs sm:text-sm tracking-widest uppercase rounded-xl shadow-md transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-                  >
-                    <Lock className="w-4 h-4" />
-                    <span>Confirm Payment &amp; Place Order · {formatPrice(finalTotalINR, currentCurrency)}</span>
-                  </button>
-
-                  <p className="text-center text-[11px] text-[#0A1535]/60 mt-3 flex items-center justify-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#C9A34A]" />
-                    <span>100% Handloom Authenticity Guarantee · Verified by ZERÈLIA Atelier</span>
-                  </p>
-                </div>
-              </>
-            ) : null}
-          </section>
-
-          {formError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
-              {formError}
-            </div>
-          )}
+              )}
 
             </form>
           </div>
 
-          {/* RIGHT COLUMN: Dedicated Product Details & Sticky Order Summary (5 Cols) */}
-          <div className="lg:col-span-5 sticky top-28">
+          {/* RIGHT COLUMN: Dedicated Product Details & Sticky Order Summary (Desktop Only, 5 Cols) */}
+          <div className="hidden lg:block lg:col-span-5 sticky top-28">
             <div className="bg-white rounded-2xl border border-[#0A1535]/10 p-5 sm:p-7 shadow-sm space-y-6">
               
               {/* Header */}
