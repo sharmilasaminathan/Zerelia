@@ -49,7 +49,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   onOpenOrderHistory,
 }) => {
   // Store Settings (Seller UPI & WhatsApp Details)
-  const SELLER_UPI_ID = 'zerelia.atelier@okaxis';
+  const SELLER_UPI_ID = 'sriramjack045-3@okaxis';
   const SELLER_WHATSAPP_NUMBER = '917904757469'; // Atelier official WhatsApp helpline
 
   // Form State - Auto-prefill patron details from profile sign-in if present
