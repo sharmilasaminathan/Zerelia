@@ -1,6 +1,7 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { ArrowRight, Sparkles, ChevronDown } from 'lucide-react';
+import React, { useRef, useEffect } from 'react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import heroSilkVideo from '../../assets/images/layouts/Silk_saree_flowing_in_breeze_716e4689_1080p (2).mp4';
+import heroSilkPoster from '../../assets/images/layouts/hero_silk_poster.jpg';
 
 interface HeroSliderProps {
   onShopNow?: () => void;
@@ -8,117 +9,57 @@ interface HeroSliderProps {
 
 export const HeroSlider: React.FC<HeroSliderProps> = ({ onShopNow }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    // 1. Initial State: Paused on load at first frame (Does NOT auto-play at start)
-    video.pause();
-    try {
-      video.currentTime = 0.05;
-    } catch {}
-
-    // 2. Play NORMALLY on the very first scroll touch or wheel
-    const startNormalPlaybackOnScroll = () => {
-      if (video) {
-        video.play().then(() => {
-          setIsPlaying(true);
-          setHasStarted(true);
-        }).catch(() => {});
-      }
-      // Remove listeners once video has started playing normally
-      window.removeEventListener('scroll', startNormalPlaybackOnScroll);
-      window.removeEventListener('wheel', startNormalPlaybackOnScroll);
-      window.removeEventListener('touchmove', startNormalPlaybackOnScroll);
-    };
-
-    window.addEventListener('scroll', startNormalPlaybackOnScroll, { passive: true, once: true });
-    window.addEventListener('wheel', startNormalPlaybackOnScroll, { passive: true, once: true });
-    window.addEventListener('touchmove', startNormalPlaybackOnScroll, { passive: true, once: true });
-
-    // 3. Pause when scrolled out of view to save resources; resume when back in view
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (hasStarted && video.paused) {
-              video.play().catch(() => {});
-              setIsPlaying(true);
-            }
-          } else {
-            if (!video.paused) {
-              video.pause();
-              setIsPlaying(false);
-            }
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(video);
-
-    return () => {
-      window.removeEventListener('scroll', startNormalPlaybackOnScroll);
-      window.removeEventListener('wheel', startNormalPlaybackOnScroll);
-      window.removeEventListener('touchmove', startNormalPlaybackOnScroll);
-      observer.disconnect();
-    };
-  }, [hasStarted]);
-
-  // Click on banner to toggle play/pause if user wants
-  const togglePlay = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      video.play().then(() => {
-        setIsPlaying(true);
-        setHasStarted(true);
-      }).catch(() => {});
-    } else {
-      video.pause();
-      setIsPlaying(false);
+    // Ensure immediate, continuous autoplay without pausing/stopping
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Fallback for strict browser policies
+        video.muted = true;
+        video.play().catch(() => {});
+      });
     }
-  };
+  }, []);
 
   return (
     <section
       id="top"
       aria-label="Pure Silk Saree Hero Banner Video"
-      onClick={togglePlay}
-      className="relative w-full aspect-[16/9] sm:aspect-[21/9] min-h-[340px] sm:min-h-[480px] lg:min-h-[620px] max-h-[85vh] bg-[#0A1535] overflow-hidden select-none cursor-pointer group"
+      className="relative w-full aspect-[16/9] sm:aspect-[21/9] min-h-[340px] sm:min-h-[480px] lg:min-h-[620px] max-h-[85vh] overflow-hidden select-none group"
     >
-      {/* Pristine 1080p Native Video (Hardware accelerated, Zero frame breaking, 100% full HD clarity) */}
+      {/* 
+        Pristine 1080p Native Video with Instant First-Frame Poster:
+        - poster={heroSilkPoster}: Eliminates initial blue/blank loading screen completely.
+        - Continuous smooth autoplay & seamless loop (never stops).
+      */}
       <video
         ref={videoRef}
         src={heroSilkVideo}
+        poster={heroSilkPoster}
+        autoPlay
+        loop
         muted
         playsInline
-        loop
         preload="auto"
         className="w-full h-full object-cover object-center pointer-events-none"
       />
 
-      {/* Cinematic Soft Vignette for Luxurious Text Contrast */}
+      {/* Subtle Neutral Dark Contrast Overlay (No blue tint, preserves true saree colors) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#060D20]/80 via-transparent to-[#060D20]/40 pointer-events-none"
-      />
-
-      {/* Center Radial Soft Vignette */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(6,13,32,0.6)_100%)] pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/35 pointer-events-none"
       />
 
       {/* Floating Center Content: Royal Typography & SHOP NOW Button */}
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 sm:px-8">
         
         {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#060D20]/80 backdrop-blur-md border border-[#C9A34A]/50 text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[#E2C98A] font-semibold mb-3 sm:mb-4 shadow-xl">
+        <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-[#C9A34A]/50 text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[#E2C98A] font-semibold mb-3 sm:mb-4 shadow-xl">
           <Sparkles className="w-3 h-3 text-[#C9A34A]" />
           <span>ZERÈLIA HAUTE COUTURE</span>
           <Sparkles className="w-3 h-3 text-[#C9A34A]" />
@@ -142,7 +83,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onShopNow }) => {
 
         {/* "SHOP NOW" Button */}
         {onShopNow && (
-          <div onClick={(e) => e.stopPropagation()}>
+          <div>
             <button
               type="button"
               onClick={onShopNow}
@@ -151,16 +92,6 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onShopNow }) => {
               <span>SHOP NOW</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </button>
-          </div>
-        )}
-
-        {/* Initial Scroll Hint Indicator (Shows only before user scrolls) */}
-        {!hasStarted && (
-          <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none transition-opacity duration-300">
-            <span className="text-[9.5px] sm:text-[10.5px] font-serif uppercase tracking-[0.24em] text-[#E2C98A] font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
-              Scroll to Experience
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#C9A34A] animate-bounce" />
           </div>
         )}
 
