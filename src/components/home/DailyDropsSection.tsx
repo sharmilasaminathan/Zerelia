@@ -24,9 +24,9 @@ export const DailyDropsSection: React.FC<DailyDropsSectionProps> = ({
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Filter strictly Daily Drop Sarees (falls back to 4 featured if none marked)
+  // Filter strictly Today's Drop Sarees (Exact 4 curated drops)
   const dropSarees = sarees.filter(
-    (s) => s.isNewArrival || s.tags?.includes("Today's Drop")
+    (s) => s.tags?.includes("Today's Drop")
   );
   const displayDrops = dropSarees.length > 0 ? dropSarees : sarees.slice(0, 4);
   const totalPages = Math.ceil(displayDrops.length / 2);

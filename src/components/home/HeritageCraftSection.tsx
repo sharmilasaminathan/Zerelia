@@ -1,17 +1,23 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
-import {
-  kanjeevaramSilkSareeImg,
-  banarasiBridalSareeImg,
-  chanderiOrganzaSareeImg,
-  vairavoosiSilkSareeImg,
-  handloomSilkSareeImg,
-  silkCottonSareeImg,
-  royalBridalSilkImg,
-  gubbaraSilkFancyImg,
-  semiSoftSilkMannequinImg,
-  chiffonSareeModelImg,
-} from '../../assets/images';
+
+// 16 Custom Luxury Flatlay Images (100% Pure Saree Structure & Weave — Zero Models, Zero Statues/Mannequins)
+import craftKanjeevaramImg from '../../assets/images/craft/craft_kanjeevaram.webp';
+import craftGubbaraPattuImg from '../../assets/images/craft/craft_gubbara_pattu.webp';
+import craftSemiSoftSilkImg from '../../assets/images/craft/craft_semi_soft_silk.webp';
+import craftRoyalBridalImg from '../../assets/images/craft/craft_royal_bridal.webp';
+import craftElegantHandloomImg from '../../assets/images/craft/craft_elegant_handloom.webp';
+import craftBanarasiImg from '../../assets/images/craft/craft_banarasi.webp';
+import craftSilkCottonImg from '../../assets/images/craft/craft_silk_cotton.webp';
+import craftKanchiCottonImg from '../../assets/images/craft/craft_kanchi_cotton.webp';
+import craftJodhpuriCottonImg from '../../assets/images/craft/craft_jodhpuri_cotton.webp';
+import craftKuberaSilkImg from '../../assets/images/craft/craft_kubera_silk.webp';
+import craftViscoseSilkImg from '../../assets/images/craft/craft_viscose_silk.webp';
+import craftLinenCottonImg from '../../assets/images/craft/craft_linen_cotton.webp';
+import craftVairaOosiImg from '../../assets/images/craft/craft_vaira_oosi.webp';
+import craftKalyaniCottonImg from '../../assets/images/craft/craft_kalyani_cotton.webp';
+import craftSatinChiffonImg from '../../assets/images/craft/craft_satin_chiffon.webp';
+import craftCrushedGeorgetteImg from '../../assets/images/craft/craft_crushed_georgette.webp';
 
 interface CraftItem {
   id: string;
@@ -32,47 +38,55 @@ export const HeritageCraftSection: React.FC<HeritageCraftSectionProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // 10 Iconic Weaves in a Single Smooth Row (5 visible on screen at once on desktop)
+  // All 16 Official Store Categories in a Single Smooth Row — Pure Structure & Weave Architecture
   const crafts: CraftItem[] = [
     {
-      id: 'kanjeevaram',
+      id: 'fusion-semi-kanchi',
       badgeName: 'ROYAL',
-      accentTitle: 'KANJEEVARAM',
-      subLabel: 'Kanjeevaram Sarees',
+      accentTitle: 'SEMI KANCHI',
+      subLabel: 'Kanchi Fusion Silks',
       category: 'Fusion Semi Kanchi Silk',
-      image: kanjeevaramSilkSareeImg,
+      image: craftKanjeevaramImg,
     },
     {
-      id: 'banarasi',
-      badgeName: 'MAHARANI',
-      accentTitle: 'BANARASI',
-      subLabel: 'Banarasi Brocades',
+      id: 'gubbara-pattu',
+      badgeName: 'ARTISANAL',
+      accentTitle: 'GUBBARA PATTU',
+      subLabel: 'Gubbara Silk Fancy',
+      category: 'Gubbara Pattu Silk Sarees',
+      image: craftGubbaraPattuImg,
+    },
+    {
+      id: 'semi-soft-silk',
+      badgeName: 'LUSTROUS',
+      accentTitle: 'SEMI SOFT SILK',
+      subLabel: 'Salem Soft Silks',
+      category: 'Semi Soft Silk Material',
+      image: craftSemiSoftSilkImg,
+    },
+    {
+      id: 'royal-bridal-silk',
+      badgeName: 'MUHURTHAM',
+      accentTitle: 'BRIDAL SILK',
+      subLabel: 'Bridal Muhurtham Silks',
       category: 'Royal Bridal Silk Sarees',
-      image: banarasiBridalSareeImg,
+      image: craftRoyalBridalImg,
     },
     {
-      id: 'chanderi',
-      badgeName: 'ETHEREAL',
-      accentTitle: 'CHANDERI',
-      subLabel: 'Chanderi Tissue',
-      category: 'Premium Designer Sarees',
-      image: chanderiOrganzaSareeImg,
-    },
-    {
-      id: 'vaira-oosi',
-      badgeName: 'IMPERIAL',
-      accentTitle: 'VAIRA OOSI',
-      subLabel: 'Needle Zari Silks',
-      category: 'Vaira Oosi Silk Sarees',
-      image: vairavoosiSilkSareeImg,
-    },
-    {
-      id: 'pitloom',
+      id: 'elegant-handloom',
       badgeName: 'HERITAGE',
-      accentTitle: 'HANDLOOM',
-      subLabel: 'Handloom Sarees',
+      accentTitle: 'HANDLOOM SILK',
+      subLabel: 'Ancestral Handloom',
       category: 'Elegant Handloom Silk Sarees',
-      image: handloomSilkSareeImg,
+      image: craftElegantHandloomImg,
+    },
+    {
+      id: 'premium-designer',
+      badgeName: 'MAHARANI',
+      accentTitle: 'BANARASI BROCADE',
+      subLabel: 'Brocade & Designer',
+      category: 'Premium Designer Sarees',
+      image: craftBanarasiImg,
     },
     {
       id: 'silk-cotton',
@@ -80,39 +94,79 @@ export const HeritageCraftSection: React.FC<HeritageCraftSectionProps> = ({
       accentTitle: 'SILK COTTON',
       subLabel: 'Salem Silk Cotton',
       category: 'Silk Cotton Sarees',
-      image: silkCottonSareeImg,
+      image: craftSilkCottonImg,
     },
     {
-      id: 'bridal-silk',
-      badgeName: 'MUHURTHAM',
-      accentTitle: 'BRIDAL SILK',
-      subLabel: 'Bridal Muhurtham Silks',
-      category: 'Royal Bridal Silk Sarees',
-      image: royalBridalSilkImg,
+      id: 'kanchi-cotton',
+      badgeName: 'TEMPLE WEAVE',
+      accentTitle: 'KANCHI COTTON',
+      subLabel: 'Kanchi Handloom Cottons',
+      category: 'Kanchi Cotton Sarees',
+      image: craftKanchiCottonImg,
     },
     {
-      id: 'gubbara',
-      badgeName: 'ARTISANAL',
-      accentTitle: 'GUBBARA PATTU',
-      subLabel: 'Gubbara Silk Fancy',
-      category: 'Gubbara Pattu Silk Sarees',
-      image: gubbaraSilkFancyImg,
+      id: 'soft-jodhpuri-cotton',
+      badgeName: 'BLOCK PRINT',
+      accentTitle: 'JODHPURI COTTON',
+      subLabel: 'Soft Artisanal Cottons',
+      category: 'Soft Jodhpuri Cotton',
+      image: craftJodhpuriCottonImg,
     },
     {
-      id: 'semi-soft',
-      badgeName: 'LUSTROUS',
-      accentTitle: 'SEMI SOFT SILK',
-      subLabel: 'Semi Soft Silk Sarees',
-      category: 'Semi Soft Silk Material',
-      image: semiSoftSilkMannequinImg,
+      id: 'kubera-silk-fancy',
+      badgeName: 'AUSPICIOUS',
+      accentTitle: 'KUBERA PATTU',
+      subLabel: 'Kubera Fancy Silks',
+      category: 'Kubera Silk Fancy Design Sarees',
+      image: craftKuberaSilkImg,
     },
     {
-      id: 'chiffon',
+      id: 'viscose-silk',
+      badgeName: 'ETHEREAL',
+      accentTitle: 'VISCOSE SILK',
+      subLabel: 'Fluid Viscose Drapes',
+      category: 'Viscose Silk',
+      image: craftViscoseSilkImg,
+    },
+    {
+      id: 'linen-cotton',
+      badgeName: 'AIRY BREEZE',
+      accentTitle: 'LINEN COTTON',
+      subLabel: 'Organic Linen Weaves',
+      category: 'Linen Cotton Sarees',
+      image: craftLinenCottonImg,
+    },
+    {
+      id: 'vaira-oosi-silk',
+      badgeName: 'IMPERIAL',
+      accentTitle: 'VAIRA OOSI',
+      subLabel: 'Needle Zari Silks',
+      category: 'Vaira Oosi Silk Sarees',
+      image: craftVairaOosiImg,
+    },
+    {
+      id: 'kalyani-cotton',
+      badgeName: 'TRADITIONAL',
+      accentTitle: 'KALYANI COTTON',
+      subLabel: 'Temple Checks Cotton',
+      category: 'Kalyani Cotton Sarees',
+      image: craftKalyaniCottonImg,
+    },
+    {
+      id: 'satin-chiffon',
       badgeName: 'FLOWING',
       accentTitle: 'SATIN CHIFFON',
-      subLabel: 'Satin Chiffon Sarees',
+      subLabel: 'Featherlight Chiffon',
       category: 'Satin Chiffon Sarees',
-      image: chiffonSareeModelImg,
+      image: craftSatinChiffonImg,
+    },
+    {
+      id: 'crushed-georgette',
+      badgeName: 'COUTURE',
+      accentTitle: 'CRUSHED GEORGETTE',
+      subLabel: 'Micro-Pleated Georgette',
+      category: 'Crushed Georgette Sarees',
+      image: craftCrushedGeorgetteImg,
     },
   ];
 

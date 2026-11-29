@@ -28,6 +28,7 @@ import {
   chiffonSareeDrapeImg,
   crushedGeorgetteSareeImg,
 } from '../assets/images';
+import { GUBBERA_PATTU_PRODUCTS } from './gubberaPattuData';
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   INR: { code: 'INR', symbol: '₹', rate: 1, label: 'INR (₹)' },
@@ -187,34 +188,8 @@ export const SAREES_DATA: SareeProduct[] = [
     occasions: ['Festive', 'Reception'],
     color: 'Royal Navy & Sandal Gold'
   },
-  // 2. Gubbara Pattu Silk Sarees
-  {
-    id: 'saree-gubbara-pattu-1',
-    name: 'Vrindavan Grand Gubbara Pattu Brocade',
-    category: 'Gubbara Pattu Silk Sarees',
-    origin: 'Dharmavaram, Andhra Pradesh',
-    originalPriceINR: 1000,
-    discountPercentage: 5,
-    priceINR: 950,
-    image: gubbaraSilkFancyImg,
-    secondaryImage: banarasiBridalSareeImg,
-    tags: ['Grand Border', 'Gubbara Silk', 'Rich Pallu'],
-    isBestseller: true,
-    isNewArrival: false,
-    weaveTimeHours: 180,
-    fabric: 'Rich Luster Gubbara Pattu Silk',
-    zariType: 'Traditional 24K Tested Zari Kadwa Jaal',
-    length: '5.5 meters',
-    blouseDetails: '0.8 meters heavy brocade blouse piece included',
-    careInstructions: 'Dry clean only. Store with natural neem leaves.',
-    rating: 4.98,
-    reviewsCount: 64,
-    description: 'Distinguished by its opulent grand border and voluminous luminous pallu woven for auspicious family celebrations.',
-    drapeStyleRecommendation: 'Traditional Temple Drape with broad pleats',
-    inStock: true,
-    occasions: ['Bridal', 'Festive'],
-    color: 'Peacock Emerald & Mustard Gold'
-  },
+  // 2. Gubbara Pattu Silk Sarees (All 80 Genuine Handloom Sarees @ ₹749, MRP ₹999)
+  ...GUBBERA_PATTU_PRODUCTS,
   // 3. Semi Soft Silk Material
   {
     id: 'saree-semi-soft-silk-1',

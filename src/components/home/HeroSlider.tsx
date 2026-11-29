@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import heroSilkVideo from '../../assets/images/layouts/Silk_saree_flowing_in_breeze_716e4689_1080p (2).mp4';
-import heroSilkPoster from '../../assets/images/layouts/hero_silk_poster.jpg';
+import heroSilkPoster from '../../assets/images/layouts/hero_silk_poster.webp';
 
 interface HeroSliderProps {
   onShopNow?: () => void;

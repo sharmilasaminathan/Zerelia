@@ -1,11 +1,11 @@
 import React, { useRef } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import archBridalSilkImg from '../../assets/images/arch/arch_bridal_silk.jpg';
-import archKanjeevaramImg from '../../assets/images/arch/arch_kanjeevaram.jpg';
-import archBanarasiImg from '../../assets/images/arch/arch_banarasi.jpg';
-import archSoftSilkImg from '../../assets/images/arch/arch_soft_silk.jpg';
-import archChiffonImg from '../../assets/images/arch/arch_chiffon.jpg';
-import archHandloomCottonImg from '../../assets/images/arch/arch_handloom_cotton.jpg';
+import archBridalSilkImg from '../../assets/images/arch/arch_bridal_silk.webp';
+import archKanjeevaramImg from '../../assets/images/arch/arch_kanjeevaram.webp';
+import archBanarasiImg from '../../assets/images/arch/arch_banarasi.webp';
+import archSoftSilkImg from '../../assets/images/arch/arch_soft_silk.webp';
+import archChiffonImg from '../../assets/images/arch/arch_chiffon.webp';
+import archHandloomCottonImg from '../../assets/images/arch/arch_handloom_cotton.webp';
 
 interface ArchCategory {
   id: string;

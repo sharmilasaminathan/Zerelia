@@ -38,11 +38,11 @@ export default function App() {
   // Supabase Sarees State with Instant Offline/LocalStorage Persistence & Supabase Sync
   const [sarees, setSarees] = useState<SareeProduct[]>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('zerelia_sarees_catalog_v3');
+      const saved = localStorage.getItem('zerelia_sarees_catalog_v5');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length >= 18) return parsed;
+          if (Array.isArray(parsed) && parsed.length >= SAREES_DATA.length) return parsed;
         } catch (e) {
           console.warn('Failed to parse saved sarees catalog:', e);
         }
@@ -54,7 +54,7 @@ export default function App() {
   const handleUpdateSarees = (newSarees: SareeProduct[]) => {
     setSarees(newSarees);
     try {
-      localStorage.setItem('zerelia_sarees_catalog_v3', JSON.stringify(newSarees));
+      localStorage.setItem('zerelia_sarees_catalog_v5', JSON.stringify(newSarees));
     } catch (e) {
       console.warn('Failed to save sarees catalog to localStorage:', e);
     }
@@ -63,11 +63,11 @@ export default function App() {
   useEffect(() => {
     async function loadSupabaseSarees() {
       const dbSarees = await fetchSareesFromSupabase();
-      if (dbSarees && dbSarees.length >= 18) {
-        const saved = localStorage.getItem('zerelia_sarees_catalog_v3');
+      if (dbSarees && dbSarees.length >= SAREES_DATA.length) {
+        const saved = localStorage.getItem('zerelia_sarees_catalog_v5');
         if (!saved) {
           setSarees(dbSarees);
-          localStorage.setItem('zerelia_sarees_catalog_v3', JSON.stringify(dbSarees));
+          localStorage.setItem('zerelia_sarees_catalog_v5', JSON.stringify(dbSarees));
         }
       }
     }
