@@ -1,13 +1,11 @@
 import React, { useRef } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import {
-  royalBridalSilkImg,
-  kanjeevaramSilkSareeImg,
-  banarasiBridalSareeImg,
-  viscoseSilkModelImg,
-  chiffonSareeModelImg,
-  mulCottonModelImg,
-} from '../../assets/images';
+import archBridalSilkImg from '../../assets/images/arch/arch_bridal_silk.jpg';
+import archKanjeevaramImg from '../../assets/images/arch/arch_kanjeevaram.jpg';
+import archBanarasiImg from '../../assets/images/arch/arch_banarasi.jpg';
+import archSoftSilkImg from '../../assets/images/arch/arch_soft_silk.jpg';
+import archChiffonImg from '../../assets/images/arch/arch_chiffon.jpg';
+import archHandloomCottonImg from '../../assets/images/arch/arch_handloom_cotton.jpg';
 
 interface ArchCategory {
   id: string;
@@ -31,42 +29,42 @@ export const ArchCategorySection: React.FC<ArchCategorySectionProps> = ({
       id: 'bridal-silks',
       name: 'Bridal Silks',
       displayLabel: 'Bridal Silks',
-      image: royalBridalSilkImg,
+      image: archBridalSilkImg,
       category: 'Royal Bridal Silk Sarees',
     },
     {
       id: 'kanjeevaram-silks',
       name: 'Kanjeevaram',
       displayLabel: 'Kanjeevaram',
-      image: kanjeevaramSilkSareeImg,
+      image: archKanjeevaramImg,
       category: 'Fusion Semi Kanchi Silk',
     },
     {
       id: 'banarasi-brocades',
       name: 'Banarasi',
       displayLabel: 'Banarasi',
-      image: banarasiBridalSareeImg,
+      image: archBanarasiImg,
       category: 'Premium Designer Sarees',
     },
     {
       id: 'viscose-silk',
       name: 'Soft Silks',
       displayLabel: 'Soft Silks',
-      image: viscoseSilkModelImg,
+      image: archSoftSilkImg,
       category: 'Viscose Silk',
     },
     {
       id: 'chiffon-sarees',
       name: 'Chiffon & Georgette',
       displayLabel: 'Chiffon & Georgette',
-      image: chiffonSareeModelImg,
+      image: archChiffonImg,
       category: 'Satin Chiffon Sarees',
     },
     {
       id: 'mul-cotton',
       name: 'Handloom Cotton',
       displayLabel: 'Handloom Cotton',
-      image: mulCottonModelImg,
+      image: archHandloomCottonImg,
       category: 'Kanchi Cotton Sarees',
     },
   ];
