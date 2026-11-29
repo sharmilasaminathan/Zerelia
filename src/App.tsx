@@ -7,9 +7,9 @@ import { Footer } from './components/layout/Footer';
 
 // Homepage Editorial Sections
 import { HeroSlider } from './components/home/HeroSlider';
-import { SareeCirclesShowcase } from './components/home/SareeCirclesShowcase';
+import { ArchCategorySection } from './components/home/ArchCategorySection';
+import { MostLovedStylesSection } from './components/home/MostLovedStylesSection';
 import { DailyDropsSection } from './components/home/DailyDropsSection';
-import { BestSellersSection } from './components/home/BestSellersSection';
 import { ArtisanSpotlightSection } from './components/home/ArtisanSpotlightSection';
 import { PreFooterSection } from './components/home/PreFooterSection';
 
@@ -358,16 +358,28 @@ export default function App() {
               }}
             />
 
-            {/* 5-Circle Saree Visual Showcase */}
-            <SareeCirclesShowcase
+            {/* 2. Shop by Category – "Find Your Perfect Style" (Arched Windows Showcase) */}
+            <ArchCategorySection
+              onSelectCategory={(cat) => {
+                setSelectedCategory(cat);
+                setCurrentPage('products');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* 3. Bestsellers – "Our Most Loved Styles" */}
+            <MostLovedStylesSection
               sarees={sarees}
-              onQuickView={(saree) => {
+              currentCurrency={currentCurrency}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={handleToggleWishlist}
+              onSelectProduct={(saree) => {
                 setSelectedSaree(saree);
                 setCurrentPage('product-detail');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              onSelectCategory={(cat) => {
-                setSelectedCategory(cat);
+              onViewAll={() => {
+                setSelectedCategory('All');
                 setCurrentPage('products');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -393,24 +405,6 @@ export default function App() {
             {/* Artisan Spotlight — Handcrafted with Heritage */}
             <ArtisanSpotlightSection
               onMeetArtisans={() => {
-                setSelectedCategory('All');
-                setCurrentPage('products');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-
-            {/* Best Sellers Section – Moved directly above Stay Connected / PreFooter */}
-            <BestSellersSection
-              sarees={sarees}
-              currentCurrency={currentCurrency}
-              wishlistIds={wishlistIds}
-              onToggleWishlist={handleToggleWishlist}
-              onSelectProduct={(saree) => {
-                setSelectedSaree(saree);
-                setCurrentPage('product-detail');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onViewAll={() => {
                 setSelectedCategory('All');
                 setCurrentPage('products');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
