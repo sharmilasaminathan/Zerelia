@@ -124,7 +124,7 @@ export const DailyDropsSection: React.FC<DailyDropsSectionProps> = ({
                   <img
                     src={saree.image}
                     alt={saree.name}
-                    className="w-full h-full object-cover object-top sm:object-center transform transition-transform duration-700 ease-out group-hover:scale-106 filter brightness-95 group-hover:brightness-105"
+                    className="w-full h-full object-cover object-top sm:object-center transform transition-transform duration-700 ease-out group-hover:scale-106"
                     loading="lazy"
                   />
 
@@ -154,9 +154,6 @@ export const DailyDropsSection: React.FC<DailyDropsSectionProps> = ({
                       />
                     </button>
                   )}
-
-                  {/* Bottom Image Gradient Overlay for Royal Contrast */}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0A1535] via-[#0A1535]/50 to-transparent pointer-events-none" />
                 </div>
 
                 {/* 2. Refined Dark Velvet Metadata Card */}

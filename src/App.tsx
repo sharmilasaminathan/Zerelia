@@ -8,6 +8,7 @@ import { Footer } from './components/layout/Footer';
 // Homepage Editorial Sections
 import { HeroSlider } from './components/home/HeroSlider';
 import { ArchCategorySection } from './components/home/ArchCategorySection';
+import { HeritageCraftSection } from './components/home/HeritageCraftSection';
 import { DailyDropsSection } from './components/home/DailyDropsSection';
 import { BestSellersSection } from './components/home/BestSellersSection';
 import { ArtisanSpotlightSection } from './components/home/ArtisanSpotlightSection';
@@ -161,7 +162,7 @@ export default function App() {
         try {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) return parsed;
-        } catch (e) {}
+        } catch (e) { }
       }
     }
     return [SAREES_DATA[1]?.id || 'saree-2'];
@@ -170,7 +171,7 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem('zerelia_wishlist', JSON.stringify(wishlistIds));
-    } catch (e) {}
+    } catch (e) { }
   }, [wishlistIds]);
 
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
@@ -380,6 +381,15 @@ export default function App() {
               }}
               onViewDailyUpdate={() => {
                 setCurrentPage('daily-update');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* 3. Shop by Craft – Located directly below Daily Updates as requested */}
+            <HeritageCraftSection
+              onSelectCategory={(cat) => {
+                setSelectedCategory(cat);
+                setCurrentPage('products');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
@@ -669,7 +679,7 @@ export default function App() {
       </a>
 
       {/* Fixed Mobile Bottom Navigation Bar (Home, Sarees, Wishlist, Bag, Account) */}
-      <nav 
+      <nav
         aria-label="Mobile Bottom Navigation"
         className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#0A1535]/95 backdrop-blur-md border-t border-[#C9A34A]/30 py-1.5 px-3 shadow-[0_-10px_30px_rgba(2,6,35,0.45)] flex items-center justify-around select-none"
       >
@@ -680,9 +690,8 @@ export default function App() {
             setCurrentPage('home');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition-all cursor-pointer ${
-            currentPage === 'home' ? 'text-[#C9A34A]' : 'text-[#FDFBF7]/70 hover:text-[#FDFBF7]'
-          }`}
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition-all cursor-pointer ${currentPage === 'home' ? 'text-[#C9A34A]' : 'text-[#FDFBF7]/70 hover:text-[#FDFBF7]'
+            }`}
           aria-label="Home"
         >
           <Home className={`w-5 h-5 ${currentPage === 'home' ? 'stroke-[2.2]' : 'stroke-[1.5]'}`} />
@@ -697,9 +706,8 @@ export default function App() {
             setCurrentPage('products');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition-all cursor-pointer ${
-            currentPage === 'products' ? 'text-[#C9A34A]' : 'text-[#FDFBF7]/70 hover:text-[#FDFBF7]'
-          }`}
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition-all cursor-pointer ${currentPage === 'products' ? 'text-[#C9A34A]' : 'text-[#FDFBF7]/70 hover:text-[#FDFBF7]'
+            }`}
           aria-label="Collections"
         >
           <Sparkles className={`w-5 h-5 ${currentPage === 'products' ? 'stroke-[2.2]' : 'stroke-[1.5]'}`} />
