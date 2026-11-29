@@ -8,8 +8,8 @@ import { Footer } from './components/layout/Footer';
 // Homepage Editorial Sections
 import { HeroSlider } from './components/home/HeroSlider';
 import { ArchCategorySection } from './components/home/ArchCategorySection';
-import { MostLovedStylesSection } from './components/home/MostLovedStylesSection';
 import { DailyDropsSection } from './components/home/DailyDropsSection';
+import { BestSellersSection } from './components/home/BestSellersSection';
 import { ArtisanSpotlightSection } from './components/home/ArtisanSpotlightSection';
 import { PreFooterSection } from './components/home/PreFooterSection';
 
@@ -367,24 +367,6 @@ export default function App() {
               }}
             />
 
-            {/* 3. Bestsellers – "Our Most Loved Styles" */}
-            <MostLovedStylesSection
-              sarees={sarees}
-              currentCurrency={currentCurrency}
-              wishlistIds={wishlistIds}
-              onToggleWishlist={handleToggleWishlist}
-              onSelectProduct={(saree) => {
-                setSelectedSaree(saree);
-                setCurrentPage('product-detail');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onViewAll={() => {
-                setSelectedCategory('All');
-                setCurrentPage('products');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-
             {/* Exclusive Today's Drop Showcase – Ultra Luxurious Royal Velvet Design */}
             <DailyDropsSection
               sarees={sarees}
@@ -405,6 +387,24 @@ export default function App() {
             {/* Artisan Spotlight — Handcrafted with Heritage */}
             <ArtisanSpotlightSection
               onMeetArtisans={() => {
+                setSelectedCategory('All');
+                setCurrentPage('products');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* Best Sellers Section – In its original position above PreFooter */}
+            <BestSellersSection
+              sarees={sarees}
+              currentCurrency={currentCurrency}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={handleToggleWishlist}
+              onSelectProduct={(saree) => {
+                setSelectedSaree(saree);
+                setCurrentPage('product-detail');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onViewAll={() => {
                 setSelectedCategory('All');
                 setCurrentPage('products');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
