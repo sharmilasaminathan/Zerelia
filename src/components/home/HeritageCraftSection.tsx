@@ -248,21 +248,21 @@ export const HeritageCraftSection: React.FC<HeritageCraftSectionProps> = ({
         {/* Carousel Container with Global Left & Right Navigation Arrows */}
         <div className="relative group/track px-1">
           
-          {/* Prominent Left Arrow Button (Works on Desktop & Mobile) */}
+          {/* Prominent Left Arrow Button (Desktop Only — Hidden on Mobile) */}
           <button
             type="button"
             onClick={() => handleScroll('left')}
-            className="absolute -left-2 sm:-left-4 lg:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-[#0A1535] hover:bg-[#0A1535] hover:text-[#C9A34A] border border-[#0A1535]/25 shadow-xl flex items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="hidden sm:flex absolute -left-2 sm:-left-4 lg:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-[#0A1535] hover:bg-[#0A1535] hover:text-[#C9A34A] border border-[#0A1535]/25 shadow-xl items-center justify-center transition-all cursor-pointer active:scale-95"
             aria-label="Previous crafts"
           >
             <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
-          {/* Prominent Right Arrow Button (Works on Desktop & Mobile) */}
+          {/* Prominent Right Arrow Button (Desktop Only — Hidden on Mobile) */}
           <button
             type="button"
             onClick={() => handleScroll('right')}
-            className="absolute -right-2 sm:-right-4 lg:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-[#0A1535] hover:bg-[#0A1535] hover:text-[#C9A34A] border border-[#0A1535]/25 shadow-xl flex items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="hidden sm:flex absolute -right-2 sm:-right-4 lg:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white text-[#0A1535] hover:bg-[#0A1535] hover:text-[#C9A34A] border border-[#0A1535]/25 shadow-xl items-center justify-center transition-all cursor-pointer active:scale-95"
             aria-label="Next crafts"
           >
             <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />

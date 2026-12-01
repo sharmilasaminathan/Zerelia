@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import React from 'react';
 import archBridalSilkImg from '../../assets/images/arch/arch_bridal_silk.webp';
 import archKanjeevaramImg from '../../assets/images/arch/arch_kanjeevaram.webp';
 import archBanarasiImg from '../../assets/images/arch/arch_banarasi.webp';
@@ -22,8 +21,6 @@ interface ArchCategorySectionProps {
 export const ArchCategorySection: React.FC<ArchCategorySectionProps> = ({
   onSelectCategory,
 }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
   const categories: ArchCategory[] = [
     {
       id: 'bridal-silks',
@@ -69,15 +66,6 @@ export const ArchCategorySection: React.FC<ArchCategorySectionProps> = ({
     },
   ];
 
-  const handleScroll = (direction: 'left' | 'right') => {
-    if (!scrollRef.current) return;
-    const scrollAmount = 260;
-    scrollRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
-
   return (
     <section id="showcase-circles" className="py-8 sm:py-12 lg:py-14 bg-[#F8F6F0] text-[#0A1535] overflow-hidden">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -94,34 +82,14 @@ export const ArchCategorySection: React.FC<ArchCategorySectionProps> = ({
 
         {/* Arch Cards Row (Horizontal Scroll on Mobile / 6 Columns on Desktop) */}
         <div className="relative group/track">
-          
-          {/* Mobile Scroll Arrow Controls */}
-          <button
-            type="button"
-            onClick={() => handleScroll('left')}
-            className="sm:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur border border-stone-200/80 shadow-md flex items-center justify-center text-[#0A1535] opacity-0 group-hover/track:opacity-100 transition-opacity"
-            aria-label="Previous categories"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleScroll('right')}
-            className="sm:hidden absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur border border-stone-200/80 shadow-md flex items-center justify-center text-[#0A1535] opacity-0 group-hover/track:opacity-100 transition-opacity"
-            aria-label="Next categories"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-
           <div
-            ref={scrollRef}
             className="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 lg:gap-6 overflow-x-auto sm:overflow-visible pb-3 sm:pb-0 no-scrollbar snap-x snap-mandatory"
           >
             {categories.map((cat) => (
               <div
                 key={cat.id}
                 onClick={() => onSelectCategory(cat.category)}
+                aria-label={cat.displayLabel}
                 className="flex-shrink-0 w-36 sm:w-auto snap-center group cursor-pointer flex flex-col items-center"
               >
                 {/* ARCH SILHOUETTE CARD */}
@@ -135,12 +103,6 @@ export const ArchCategorySection: React.FC<ArchCategorySectionProps> = ({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
-                </div>
-
-                {/* LABEL WITH ARROW BELOW */}
-                <div className="mt-3 flex items-center justify-center gap-1 text-xs sm:text-sm font-medium text-[#0A1535] group-hover:text-[#5E6D55] transition-colors">
-                  <span className="truncate">{cat.displayLabel}</span>
-                  <ArrowRight className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1 shrink-0" />
                 </div>
               </div>
             ))}

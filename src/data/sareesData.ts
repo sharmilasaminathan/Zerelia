@@ -7,7 +7,6 @@ import {
   editorialEmeraldSareeImg,
   editorialIvoryTissueImg,
   editorialMidnightBanarasiImg,
-  fusionSemiKanchiSilkImg,
   gubbaraSilkFancyImg,
   semiSoftSilkMannequinImg,
   semiSoftSilkFoldedImg,
@@ -29,6 +28,7 @@ import {
   crushedGeorgetteSareeImg,
 } from '../assets/images';
 import { GUBBERA_PATTU_PRODUCTS } from './gubberaPattuData';
+import { FUSION_SEMI_KANCHI_PRODUCTS } from './fusionSemiKanchiData';
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   INR: { code: 'INR', symbol: '₹', rate: 1, label: 'INR (₹)' },
@@ -160,34 +160,8 @@ export const SAREES_DATA: SareeProduct[] = [
     color: 'Midnight Wine & Rose Gold'
   },
 
-  // 1. Fusion Semi Kanchi Silk
-  {
-    id: 'saree-fusion-semi-kanchi-1',
-    name: 'Aadhya Fusion Semi Kanchi Silk Saree',
-    category: 'Fusion Semi Kanchi Silk',
-    origin: 'Kanchipuram, Tamil Nadu',
-    originalPriceINR: 1000,
-    discountPercentage: 5,
-    priceINR: 950,
-    image: fusionSemiKanchiSilkImg,
-    secondaryImage: kanjeevaramSilkSareeImg,
-    tags: ['Silk Mark Certified', 'Fusion Weave', 'Tested Zari'],
-    isBestseller: true,
-    isNewArrival: false,
-    weaveTimeHours: 120,
-    fabric: 'Premium Semi Kanchi Art Silk',
-    zariType: 'Champagne Gold Tested Zari',
-    length: '5.5 meters',
-    blouseDetails: '0.8 meters matching brocade blouse piece included',
-    careInstructions: 'Dry clean only. Store wrapped in muslin cloth.',
-    rating: 4.92,
-    reviewsCount: 34,
-    description: 'Contemporary designer weave fusing traditional Kanchipuram temple motifs with modern featherweight semi-silk comfort.',
-    drapeStyleRecommendation: 'Classic Nivi Drape or Royal Pleat',
-    inStock: true,
-    occasions: ['Festive', 'Reception'],
-    color: 'Royal Navy & Sandal Gold'
-  },
+  // 1. Fusion Semi Kanchi Silk (All 30 Genuine Soft Silk Sarees @ ₹1,499, MRP ₹1,999)
+  ...FUSION_SEMI_KANCHI_PRODUCTS,
   // 2. Gubbara Pattu Silk Sarees (All 80 Genuine Handloom Sarees @ ₹749, MRP ₹999)
   ...GUBBERA_PATTU_PRODUCTS,
   // 3. Semi Soft Silk Material
