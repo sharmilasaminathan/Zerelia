@@ -122,6 +122,28 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedSaree, setSelectedSaree] = useState<SareeProduct>(SAREES_DATA[0]);
 
+  // Dynamic SEO Document Title per Active View
+  useEffect(() => {
+    if (currentPage === 'product-detail' && selectedSaree) {
+      document.title = `${selectedSaree.name} — ${selectedSaree.category} | Zerelia`;
+    } else if (currentPage === 'products') {
+      document.title =
+        selectedCategory && selectedCategory !== 'All'
+          ? `${selectedCategory} | Zerelia Luxury Silk Sarees`
+          : 'All Silk Saree Collections | Zerelia (ZERÈLIA)';
+    } else if (currentPage === 'daily-update') {
+      document.title = "Today's Curated Silk Drops | Zerelia (ZERÈLIA)";
+    } else if (currentPage === 'cart') {
+      document.title = 'Shopping Bag | Zerelia';
+    } else if (currentPage === 'checkout') {
+      document.title = 'Checkout | Zerelia';
+    } else if (currentPage === 'admin') {
+      document.title = 'Atelier Admin | Zerelia';
+    } else {
+      document.title = 'Zerelia (ZERÈLIA) — Luxury Handloom Silk & Gubbera Pattu Sarees';
+    }
+  }, [currentPage, selectedCategory, selectedSaree]);
+
   // Shopping Bag / Cart State with localStorage Persistence
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     if (typeof window !== 'undefined') {
