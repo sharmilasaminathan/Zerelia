@@ -13,22 +13,22 @@ import {
   royalBridalSilkImg,
   handloomSilkSareeImg,
   silkCottonSuitMaterialImg,
-  silkCottonSareeImg,
   kanchiCottonSareeImg,
   softJodhpuriCottonImg,
   mulCottonModelImg,
   mulCottonHangerImg,
   viscoseSilkDrapeImg,
   viscoseSilkModelImg,
-  linenCottonSareeImg,
   vairavoosiSilkSareeImg,
-  kalyaniCottonCheckedImg,
   chiffonSareeModelImg,
   chiffonSareeDrapeImg,
   crushedGeorgetteSareeImg,
 } from '../assets/images';
 import { GUBBERA_PATTU_PRODUCTS } from './gubberaPattuData';
 import { FUSION_SEMI_KANCHI_PRODUCTS } from './fusionSemiKanchiData';
+import { SILK_COTTON_PRODUCTS } from './silkCottonData';
+import { LINEN_COTTON_PRODUCTS } from './linenCottonData';
+import { KALYANI_COTTON_PRODUCTS } from './kalyaniCottonData';
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   INR: { code: 'INR', symbol: '₹', rate: 1, label: 'INR (₹)' },
@@ -276,34 +276,8 @@ export const SAREES_DATA: SareeProduct[] = [
     occasions: ['Reception', 'Cocktail'],
     color: 'Wine Plum & Antique Copper'
   },
-  // 7. Silk Cotton Sarees
-  {
-    id: 'saree-silk-cotton-1',
-    name: 'Maniratnam Lustrous Silk Cotton Handloom',
-    category: 'Silk Cotton Sarees',
-    origin: 'Coimbatore, Tamil Nadu',
-    originalPriceINR: 1000,
-    discountPercentage: 5,
-    priceINR: 950,
-    image: silkCottonSareeImg,
-    secondaryImage: editorialEmeraldSareeImg,
-    tags: ['Breathable Silk', 'Daily Luxury', 'Handloom'],
-    isBestseller: true,
-    isNewArrival: false,
-    weaveTimeHours: 80,
-    fabric: '60% Mulberry Silk & 40% Fine Combed Cotton',
-    zariType: 'Subtle Contrast Thread Zari Border',
-    length: '5.5 meters',
-    blouseDetails: '0.8 meters running blouse piece included',
-    careInstructions: 'Gentle dry wash or mild hand wash in cold water.',
-    rating: 4.90,
-    reviewsCount: 31,
-    description: 'The perfect harmony of pure silk sheen and lightweight cotton comfort for morning pujas and office festivities.',
-    drapeStyleRecommendation: 'Classic Front Pleats',
-    inStock: true,
-    occasions: ['Festive', 'Puja & Rituals'],
-    color: 'Turquoise Blue & Mustard Yellow'
-  },
+  // 7. Silk Cotton Sarees (91 Real Catalog Products - Buy 2 Get 1 Free)
+  ...SILK_COTTON_PRODUCTS,
   // 8. Kanchi Cotton Sarees
   {
     id: 'saree-kanchi-cotton-1',
@@ -416,34 +390,8 @@ export const SAREES_DATA: SareeProduct[] = [
     occasions: ['Cocktail', 'Festive'],
     color: 'Bottle Green & Antique Gold'
   },
-  // 12. Linen Cotton Sarees
-  {
-    id: 'saree-linen-cotton-1',
-    name: 'Vedic Pure Organic Linen Cotton Saree',
-    category: 'Linen Cotton Sarees',
-    origin: 'Bhagalpur, Bihar',
-    originalPriceINR: 1000,
-    discountPercentage: 5,
-    priceINR: 950,
-    image: linenCottonSareeImg,
-    secondaryImage: editorialIvoryTissueImg,
-    tags: ['Organic Linen', 'Eco Luxury', 'Breathable Elegance'],
-    isBestseller: false,
-    isNewArrival: false,
-    weaveTimeHours: 75,
-    fabric: '70% Organic Flax Linen & 30% Soft Cotton',
-    zariType: 'Silver & Gold Dual Tone Zari Border',
-    length: '5.5 meters',
-    blouseDetails: '0.8 meters unstitched organic linen blouse piece',
-    careInstructions: 'Hand wash cold or gentle dry clean.',
-    rating: 4.93,
-    reviewsCount: 33,
-    description: 'Subtle minimalist luxury spun with pure European flax linen and combed Indian cotton for refined aristocratic taste.',
-    drapeStyleRecommendation: 'Relaxed Bohemian Pleat or Corporate Royal Drape',
-    inStock: true,
-    occasions: ['Festive', 'Reception'],
-    color: 'Natural Ash Ivory & Charcoal Gold'
-  },
+  // 12. Linen Cotton Sarees (24 Real Catalog Products)
+  ...LINEN_COTTON_PRODUCTS,
   // 13. Vaira Oosi Silk Sarees
   {
     id: 'saree-vaira-oosi-silk-1',
@@ -472,34 +420,8 @@ export const SAREES_DATA: SareeProduct[] = [
     occasions: ['Bridal', 'Reception'],
     color: 'Royal Purple & Radiant Gold'
   },
-  // 14. Kalyani Cotton Sarees
-  {
-    id: 'saree-kalyani-cotton-1',
-    name: 'Dakshin Kalyani Classic Heritage Cotton',
-    category: 'Kalyani Cotton Sarees',
-    origin: 'Madurai, Tamil Nadu',
-    originalPriceINR: 1000,
-    discountPercentage: 5,
-    priceINR: 950,
-    image: kalyaniCottonCheckedImg,
-    secondaryImage: handloomSilkSareeImg,
-    tags: ['Traditional Cotton', 'Heritage Drape', 'Temple Wear'],
-    isBestseller: false,
-    isNewArrival: false,
-    weaveTimeHours: 55,
-    fabric: '100% Traditional Crisp Kalyani Cotton',
-    zariType: 'Contrast Kaddi Border with Thread Work',
-    length: '5.5 meters',
-    blouseDetails: '0.8 meters running blouse piece included',
-    careInstructions: 'Gentle hand wash. Moderate starch recommended.',
-    rating: 4.87,
-    reviewsCount: 20,
-    description: 'Traditional South Indian Kalyani cotton with sharp contrast pallu, known for crisp pleats and temple heritage.',
-    drapeStyleRecommendation: 'Classic Temple Drape',
-    inStock: true,
-    occasions: ['Puja & Rituals'],
-    color: 'Coral Orange & Deep Navy'
-  },
+  // 14. Kalyani Cotton Sarees (49 Real Catalog Products)
+  ...KALYANI_COTTON_PRODUCTS,
   // 15. Satin Chiffon Sarees
   {
     id: 'saree-satin-chiffon-1',

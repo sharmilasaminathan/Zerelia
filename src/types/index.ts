@@ -52,6 +52,7 @@ export interface SareeProduct {
   priceINR: number; // Actual Selling Price
   originalPriceINR?: number; // Original Price / MRP
   discountPercentage?: number; // e.g. 5 for Flat 5% Discount
+  offerBadge?: string; // e.g. 'BUY 2 GET 1 FREE'
   image: string;
   secondaryImage?: string;
   tags: string[]; // e.g. ['Silk Mark Certified', 'Real Zari', 'Handloom Heirloom']

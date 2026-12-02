@@ -33,6 +33,7 @@ import {
 import { CartItem, CurrencyCode } from '../types';
 import { formatPrice } from '../data/sareesData';
 import { saveOrderToSupabase } from '../lib/supabase';
+import { calculateCartPricing } from '../utils/cartPricing';
 
 interface CheckoutPageProps {
   items: CartItem[];
@@ -177,8 +178,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [orderId, setOrderId] = useState<string>('');
 
   const totalQuantity = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotalINR = items.reduce((acc, item) => acc + item.saree.priceINR * item.quantity, 0);
-  const finalTotalINR = subtotalINR; // Free insured air shipping
+  const {
+    subtotalINR,
+    b2g1DiscountINR,
+    freeCount,
+    finalTotalINR,
+  } = calculateCartPricing(items); // Includes Buy 2 Get 1 Free Silk Cotton discount + Free insured air shipping
 
   // Copy UPI ID
   const handleCopyUpi = () => {
@@ -269,7 +274,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       : paymentScreenshot
       ? 'Screenshot Uploaded'
       : 'UPI Transfer';
-    const message = `Namaste ZERÈLIA Atelier,\n\nI have placed an order on your boutique website.\n\n✦ Order ID: #${orderId}\n✦ Saree(s): ${itemsSummary}\n✦ Total Amount: ₹${finalTotalINR}\n✦ Payment Proof: ${paymentProofText}\n\n✦ Patron Name: ${customerName || 'Valued Patron'}\n✦ Email: ${customerEmail}\n✦ Delivery Address: ${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n✦ Mobile: +91 ${phone.replace(/\D/g, '').slice(-10)}\n\nPlease verify payment and confirm dispatch. Thank you!`;
+    const offerLine = b2g1DiscountINR > 0 ? `\n✦ Offer Applied: Buy 2 Get 1 Free (${freeCount} Free, -₹${b2g1DiscountINR})` : '';
+    const message = `Namaste ZERÈLIA Atelier,\n\nI have placed an order on your boutique website.\n\n✦ Order ID: #${orderId}\n✦ Saree(s): ${itemsSummary}${offerLine}\n✦ Total Amount: ₹${finalTotalINR}\n✦ Payment Proof: ${paymentProofText}\n\n✦ Patron Name: ${customerName || 'Valued Patron'}\n✦ Email: ${customerEmail}\n✦ Delivery Address: ${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n✦ Mobile: +91 ${phone.replace(/\D/g, '').slice(-10)}\n\nPlease verify payment and confirm dispatch. Thank you!`;
     return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
 
@@ -318,6 +324,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {address}, {apartment ? `${apartment}, ` : ''}{city}, {state} - {pincode}
               </span>
             </div>
+            {b2g1DiscountINR > 0 && (
+              <p className="flex justify-between items-center text-emerald-700 font-semibold">
+                <span>Buy 2 Get 1 Free ({freeCount} Free):</span>
+                <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
+              </p>
+            )}
             <p className="flex justify-between items-center pt-1">
               <span className="text-[#0A1535]/70 font-semibold">Total Paid Amount:</span>
               <span className="font-bold text-sm sm:text-base text-[#0A1535]">{formatPrice(finalTotalINR, currentCurrency)}</span>
@@ -523,6 +535,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   <span>Subtotal</span>
                   <span className="font-semibold text-[#0A1535]">{formatPrice(subtotalINR, currentCurrency)}</span>
                 </div>
+                {b2g1DiscountINR > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-semibold">
+                    <span>Buy 2 Get 1 Free ({freeCount} Free)</span>
+                    <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between items-center text-emerald-800">
                   <span className="flex items-center gap-1 text-[11px]">
                     <Truck className="w-3.5 h-3.5 text-emerald-700" />
@@ -1298,6 +1316,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     {formatPrice(subtotalINR, currentCurrency)}
                   </span>
                 </div>
+                {b2g1DiscountINR > 0 && (
+                  <div className="flex justify-between text-emerald-700 font-semibold">
+                    <span>Buy 2 Get 1 Free ({freeCount} Free)</span>
+                    <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between items-center text-emerald-800">
                   <span className="flex items-center gap-1">
                     <Truck className="w-3.5 h-3.5 text-emerald-700" />

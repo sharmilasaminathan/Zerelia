@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { SareeProduct, CurrencyCode } from '../types';
 import { formatPrice } from '../data/sareesData';
+import { isB2G1Eligible } from '../utils/cartPricing';
 
 const formatDisplayPrice = (amountINR: number, currency: CurrencyCode): string => {
   const base = formatPrice(amountINR, currency);
@@ -164,11 +165,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-102"
               />
 
-              {/* Top-Left Silk Mark Quality Tag */}
-              <div className="absolute top-3.5 left-3.5 z-10">
+              {/* Top-Left Silk Mark Quality Tag / Offer Badge */}
+              <div className="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-1.5">
                 <span className="px-2.5 py-1 rounded-full bg-[#0A1535]/85 text-[#E2C98A] text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs border border-[#C9A34A]/30 flex items-center gap-1 shadow-sm">
                   <Sparkles className="w-3 h-3 text-[#C9A34A]" />
-                  <span>Pure Handloom Silk</span>
+                  <span>{isB2G1Eligible(saree) ? 'Buy 2 Get 1 Free' : 'Pure Handloom Silk'}</span>
                 </span>
               </div>
 
@@ -262,7 +263,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <span className="font-sans text-3xl sm:text-4xl font-bold text-[#0A1535] tracking-tight">
                   {formatDisplayPrice(saree.priceINR, currentCurrency)}
                 </span>
-                {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR && (
+                {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR ? (
                   <>
                     <span className="font-sans text-lg sm:text-xl font-normal text-[#0A1535]/40 line-through">
                       {formatDisplayPrice(saree.originalPriceINR, currentCurrency)}
@@ -271,8 +272,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       ({saree.discountPercentage || 5}% OFF)
                     </span>
                   </>
-                )}
+                ) : isB2G1Eligible(saree) ? (
+                  <span className="px-2.5 py-1 rounded-full bg-[#0A1535] text-[#E2C98A] text-xs font-bold uppercase tracking-wider border border-[#C9A34A]/40">
+                    BUY 2 GET 1 FREE · 3 FOR ₹1,200
+                  </span>
+                ) : null}
               </div>
+
               <div className="flex items-center justify-between text-xs pt-2.5 border-t border-[#0A1535]/8">
                 <span className="text-[10.5px] font-bold tracking-wider text-[#0A1535]/60 uppercase">
                   TAXES INCLUDED
@@ -283,6 +289,44 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </span>
               </div>
             </div>
+
+            {/* Buy 2 Get 1 Free Offer Callout for Silk Cotton Sarees */}
+            {isB2G1Eligible(saree) && (
+              <div className="bg-[#FDF8EC] border border-[#C9A34A]/50 rounded-xl p-3.5 sm:p-4 mb-4 space-y-2 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0A1535]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C9A34A]" />
+                    <span>Special Offer: Buy 2 Get 1 Free</span>
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#0A1535] text-[#E2C98A] px-2 py-0.5 rounded-full">
+                    Auto-Applied in Bag
+                  </span>
+                </div>
+                <p className="text-xs text-[#0A1535]/80 leading-relaxed">
+                  Single piece: <strong>{formatPrice(saree.priceINR, currentCurrency)}</strong> · Pick any <strong>3 Silk Cotton sarees</strong> and pay only <strong>{formatPrice(saree.priceINR * 2, currentCurrency)}</strong> (1 saree FREE!).
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  {quantity >= 3 ? (
+                    <span className="text-[11px] font-bold text-emerald-800">
+                      ✓ {quantity} pieces selected: Get {Math.floor(quantity / 3)} FREE in Bag ({formatPrice((quantity - Math.floor(quantity / 3)) * saree.priceINR, currentCurrency)})
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-[#9A7418]">
+                      Add {3 - quantity} more piece{3 - quantity > 1 ? 's' : ''} to get 1 FREE!
+                    </span>
+                  )}
+                  {quantity < 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(3)}
+                      className="px-2.5 py-1 rounded-lg bg-[#0A1535] text-[#E2C98A] text-[10.5px] font-bold uppercase tracking-wider hover:bg-[#12224D] transition-colors cursor-pointer"
+                    >
+                      Select 3 ({formatPrice(saree.priceINR * 2, currentCurrency)})
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Action Row: Quantity Selector + Dual Impact Buttons (ADD TO CART + BUY IT NOW) */}
             <div className="space-y-2.5 mb-5">
@@ -336,7 +380,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  onAddToCart(saree);
+                  for (let i = 0; i < quantity; i++) {
+                    onAddToCart(saree);
+                  }
                   if (onBuyNow) {
                     onBuyNow(saree);
                   }

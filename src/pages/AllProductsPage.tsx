@@ -14,6 +14,7 @@ import {
 import { SareeProduct, CurrencyCode } from '../types';
 import { formatPrice } from '../data/sareesData';
 import { DEFAULT_CATEGORIES } from '../lib/supabase';
+import { isB2G1Eligible } from '../utils/cartPricing';
 
 interface AllProductsPageProps {
   sarees: SareeProduct[];
@@ -361,6 +362,22 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
           )}
         </div>
 
+        {/* Silk Cotton Special Buy 2 Get 1 Free Banner */}
+        {selectedCategory === 'Silk Cotton Sarees' && (
+          <div className="mb-5 p-3.5 sm:p-4 rounded-xl bg-[#0A1535] text-white border border-[#C9A34A]/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="w-4 h-4 text-[#C9A34A] shrink-0" />
+              <p className="text-xs sm:text-sm font-medium">
+                <strong className="text-[#E2C98A] uppercase tracking-wider mr-1.5">Buy 2 Get 1 Free:</strong>
+                Single piece ₹600 · Pick any 3 Silk Cotton sarees &amp; pay only <strong className="text-[#E2C98A]">₹1,200</strong> (1 saree FREE in your bag!)
+              </p>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-widest bg-[#C9A34A] text-[#0A1535] px-2.5 py-1 rounded-full self-start sm:self-auto shrink-0">
+              Auto Applied in Bag
+            </span>
+          </div>
+        )}
+
         {/* 3. Product Catalog Grid — STRICTLY 4 PER ROW ON DESKTOP WITH LEFT ALIGNED CONTENT */}
         {filteredSarees.length === 0 ? (
           <div className="py-16 text-center bg-white border border-neutral-200 p-8 my-6">
@@ -405,6 +422,13 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
                       className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-104"
                       loading="lazy"
                     />
+
+                    {/* Buy 2 Get 1 Free Offer Badge */}
+                    {isB2G1Eligible(saree) && (
+                      <div className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#0A1535]/95 text-[#E2C98A] border border-[#C9A34A]/60 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
+                        BUY 2 GET 1 FREE
+                      </div>
+                    )}
 
                     {/* Top Actions: Wishlist Heart & Hover Quick Add */}
                     <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
@@ -460,7 +484,7 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
                       <span className="font-sans text-sm sm:text-base font-bold text-[#0A1535] shrink-0">
                         {formatPrice(saree.priceINR, currentCurrency)}
                       </span>
-                      {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR && (
+                      {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR ? (
                         <>
                           <span className="font-sans text-[11px] sm:text-xs text-[#0A1535]/40 line-through shrink-0">
                             {formatPrice(saree.originalPriceINR, currentCurrency)}
@@ -469,7 +493,11 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
                             ({saree.discountPercentage || 5}% OFF)
                           </span>
                         </>
-                      )}
+                      ) : isB2G1Eligible(saree) ? (
+                        <span className="font-sans text-[10px] sm:text-[11px] font-bold text-[#9A7422] bg-[#C9A34A]/12 px-1.5 py-0.5 rounded shrink-0">
+                          Buy 2 Get 1 · 3 for ₹1,200
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                 </article>

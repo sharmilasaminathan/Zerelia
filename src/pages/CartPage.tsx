@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, ArrowRight, ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
 import { CartItem, CurrencyCode } from '../types';
 import { formatPrice } from '../data/sareesData';
+import { calculateCartPricing, isB2G1Eligible } from '../utils/cartPricing';
 
 interface CartPageProps {
   items: CartItem[];
@@ -34,7 +35,14 @@ export const CartPage: React.FC<CartPageProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod'>('upi');
 
   const totalQuantity = items.reduce((sum, i) => sum + i.quantity, 0);
-  const finalTotalINR = items.reduce((acc, item) => acc + (item.saree.priceINR * item.quantity), 0);
+  const {
+    subtotalINR,
+    b2g1DiscountINR,
+    freeCount,
+    eligibleQty,
+    neededForNextFree,
+    finalTotalINR,
+  } = calculateCartPricing(items);
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,6 +267,31 @@ export const CartPage: React.FC<CartPageProps> = ({
             
             {/* Left Column: Cart Items (8 Cols) */}
             <div className="lg:col-span-8 space-y-3 sm:space-y-4">
+              {eligibleQty > 0 && (
+                <div
+                  className={`p-3.5 sm:p-4 rounded-2xl border text-xs sm:text-sm ${
+                    freeCount > 0
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-[#0A1535]/5 border-[#C9A34A]/45 text-[#0A1535]'
+                  }`}
+                >
+                  {freeCount > 0 ? (
+                    <p className="font-semibold leading-snug">
+                      ✦ Buy 2 Get 1 Free Offer Applied! You unlocked <strong>{freeCount} Silk Cotton {freeCount === 1 ? 'saree' : 'sarees'} FREE</strong> (−{formatPrice(b2g1DiscountINR, currentCurrency)}).
+                      {neededForNextFree > 0 && (
+                        <span className="block text-xs font-normal mt-0.5 text-emerald-800">
+                          Add {neededForNextFree} more Silk Cotton saree to get another saree FREE!
+                        </span>
+                      )}
+                    </p>
+                  ) : (
+                    <p className="font-semibold leading-snug">
+                      ✦ Silk Cotton Offer: Add <strong>{neededForNextFree} more Silk Cotton {neededForNextFree === 1 ? 'saree' : 'sarees'}</strong> to get <strong>1 FREE</strong> (3 sarees for ₹1,200)!
+                    </p>
+                  )}
+                </div>
+              )}
+
               {items.map((item) => (
                 <article
                   key={item.saree.id}
@@ -298,6 +331,11 @@ export const CartPage: React.FC<CartPageProps> = ({
                       </p>
 
                       <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {isB2G1Eligible(item.saree) && (
+                          <span className="text-[9.5px] px-2 py-0.5 rounded bg-[#0A1535] text-[#E2C98A] font-bold border border-[#C9A34A]/40">
+                            ★ BUY 2 GET 1 FREE
+                          </span>
+                        )}
                         <span className="text-[9.5px] px-2 py-0.5 rounded bg-[#0A1535]/5 text-[#0A1535]/70 font-medium border border-[#0A1535]/10">
                           ✦ Complimentary Fall &amp; Pico
                         </span>
@@ -374,8 +412,15 @@ export const CartPage: React.FC<CartPageProps> = ({
                 <div className="space-y-2.5 text-xs text-[#0A1535]/70">
                   <div className="flex justify-between">
                     <span>Bag Subtotal ({totalQuantity} items)</span>
-                    <span className="font-semibold text-[#0A1535]">{formatPrice(finalTotalINR, currentCurrency)}</span>
+                    <span className="font-semibold text-[#0A1535]">{formatPrice(subtotalINR, currentCurrency)}</span>
                   </div>
+
+                  {b2g1DiscountINR > 0 && (
+                    <div className="flex justify-between items-center text-emerald-700 font-semibold">
+                      <span>Buy 2 Get 1 Free ({freeCount} Free)</span>
+                      <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between items-center">
                     <span className="flex items-center gap-1.5">

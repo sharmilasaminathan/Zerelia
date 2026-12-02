@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { ArrowRight, Sparkles, Heart } from 'lucide-react';
 import { SareeProduct, CurrencyCode } from '../../types';
 import { formatPrice } from '../../data/sareesData';
+import { isB2G1Eligible } from '../../utils/cartPricing';
 
 interface BestSellersSectionProps {
   sarees: SareeProduct[];
@@ -119,6 +120,12 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
                     loading="lazy"
                   />
 
+                  {isB2G1Eligible(saree) && (
+                    <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#0A1535]/95 text-[#E2C98A] border border-[#C9A34A]/60 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
+                      BUY 2 GET 1 FREE
+                    </div>
+                  )}
+
                   {/* Top-Right: Minimalist Wishlist Heart Button */}
                   {onToggleWishlist && (
                     <button
@@ -155,7 +162,7 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
                     <span className="font-sans text-sm sm:text-base font-bold text-[#0A1535] tracking-tight shrink-0">
                       {formatPrice(saree.priceINR, currentCurrency)}
                     </span>
-                    {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR && (
+                    {saree.originalPriceINR && saree.originalPriceINR > saree.priceINR ? (
                       <>
                         <span className="font-sans text-[10.5px] sm:text-xs text-[#0A1535]/40 line-through shrink-0">
                           {formatPrice(saree.originalPriceINR, currentCurrency)}
@@ -164,7 +171,11 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
                           ({saree.discountPercentage || 5}% OFF)
                         </span>
                       </>
-                    )}
+                    ) : isB2G1Eligible(saree) ? (
+                      <span className="font-sans text-[10px] sm:text-[11px] font-bold text-[#9A7422] bg-[#C9A34A]/12 px-1.5 py-0.5 rounded shrink-0">
+                        3 for ₹1,200
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </article>
