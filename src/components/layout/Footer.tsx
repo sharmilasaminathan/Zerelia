@@ -62,17 +62,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <ul className="space-y-2.5 text-xs text-[#D9D4C8]/90 font-light">
                 <li>
                   <a href="#all-products" onClick={(e) => handleClick(e, 'all-products')} className="hover:text-[#C9A34A] transition-colors">
-                    All Silk Sarees
+                    All Sarees
+                  </a>
+                </li>
+                <li>
+                  <a href="#daily-update" onClick={(e) => handleClick(e, 'daily-update')} className="hover:text-[#C9A34A] transition-colors">
+                    Daily Drops
                   </a>
                 </li>
                 <li>
                   <a href="#showcase-circles" onClick={(e) => handleClick(e, 'showcase-circles')} className="hover:text-[#C9A34A] transition-colors">
-                    Kanjeevaram Silks
-                  </a>
-                </li>
-                <li>
-                  <a href="#showcase-circles" onClick={(e) => handleClick(e, 'showcase-circles')} className="hover:text-[#C9A34A] transition-colors">
-                    Banarasi Brocades
+                    Shop by Category
                   </a>
                 </li>
                 <li>
@@ -82,16 +82,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </li>
                 <li>
                   <a href="#artisan-spotlight" onClick={(e) => handleClick(e, 'artisan-spotlight')} className="hover:text-[#C9A34A] transition-colors">
-                    Heritage Weaves
+                    Heritage Craft
                   </a>
                 </li>
               </ul>
             </div>
 
-            {/* Column 2: Help & Care */}
+            {/* Column 2: Customer Support */}
             <div>
               <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-3.5 flex items-center gap-1.5">
-                <span>Help &amp; Care</span>
+                <span>Customer Support</span>
               </h4>
               <ul className="space-y-2.5 text-xs text-[#D9D4C8]/90 font-light">
                 <li>
@@ -100,72 +100,37 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </a>
                 </li>
                 <li>
-                  <a href="#top" onClick={(e) => handleClick(e, 'top')} className="hover:text-[#C9A34A] transition-colors">
-                    Insured Shipping
+                  <a href="mailto:support@zerelia.shop" className="hover:text-[#C9A34A] transition-colors">
+                    Email Support
                   </a>
                 </li>
                 <li>
-                  <a href="#top" onClick={(e) => handleClick(e, 'top')} className="hover:text-[#C9A34A] transition-colors">
-                    Silk Mark Guarantee
-                  </a>
-                </li>
-                <li>
-                  <a href="#top" onClick={(e) => handleClick(e, 'top')} className="hover:text-[#C9A34A] transition-colors">
-                    Saree Care Guide
-                  </a>
-                </li>
-                <li>
-                  <a href="#top" onClick={(e) => handleClick(e, 'top')} className="hover:text-[#C9A34A] transition-colors">
-                    Easy Return Policy
+                  <a href="https://www.instagram.com/zereliafashionofficial/" target="_blank" rel="noopener noreferrer" className="hover:text-[#C9A34A] transition-colors">
+                    Instagram Updates
                   </a>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Column 3: Direct Atelier Concierge & Contact (3 cols on desktop) */}
-          <div className="lg:col-span-3">
-            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-3.5 flex items-center gap-1.5">
-              <span>Atelier Concierge</span>
-            </h4>
-            
-            <div className="space-y-3 text-xs text-[#D9D4C8]/90 font-light">
-              <a 
-                href="https://wa.me/917904757469" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 p-2 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all group"
-              >
-                <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
-                <div>
-                  <p className="text-[10px] text-[#C9A34A] uppercase tracking-wider font-semibold">WhatsApp Atelier</p>
-                  <p className="text-xs font-normal">+91 79047 57469</p>
-                </div>
-              </a>
+          {/* Column 3: About Us & Shipping Policy (3 cols on desktop) */}
+          <div className="lg:col-span-3 space-y-5">
+            <div>
+              <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-2">
+                About Us
+              </h4>
+              <p className="text-xs text-[#D9D4C8]/90 font-light leading-relaxed">
+                We have just begun our journey with a vision to build Zerelia into a trusted luxury saree brand. Born online to help shoppers tired of overpaying for low-quality sarees during festive seasons, we deliver honest pricing and hand-picked quality.
+              </p>
+            </div>
 
-              <a 
-                href="mailto:atelier@zerelia.com"
-                className="flex items-center gap-2.5 p-2 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all group"
-              >
-                <Mail className="w-4 h-4 text-[#C9A34A] shrink-0" />
-                <div>
-                  <p className="text-[10px] text-[#C9A34A] uppercase tracking-wider font-semibold">Email Concierge</p>
-                  <p className="text-xs font-normal">atelier@zerelia.com</p>
-                </div>
-              </a>
-
-              <a 
-                href="https://instagram.com" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-2.5 p-2 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all group"
-              >
-                <Instagram className="w-4 h-4 text-[#E2C98A] shrink-0" />
-                <div>
-                  <p className="text-[10px] text-[#C9A34A] uppercase tracking-wider font-semibold">Instagram</p>
-                  <p className="text-xs font-normal">@zerelia.couture</p>
-                </div>
-              </a>
+            <div>
+              <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-2">
+                Shipping Policy
+              </h4>
+              <p className="text-xs text-[#D9D4C8]/90 font-light leading-relaxed">
+                Complimentary insured pan-India shipping on every order. After UPI verification, each saree is quality-checked and dispatched via trusted couriers with live AWB tracking in Order History &amp; WhatsApp updates.
+              </p>
             </div>
           </div>
 

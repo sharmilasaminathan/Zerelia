@@ -122,25 +122,79 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedSaree, setSelectedSaree] = useState<SareeProduct>(SAREES_DATA[0]);
 
-  // Dynamic SEO Document Title per Active View
+  // Dynamic SEO Document Title, Meta Description & Product JSON-LD Schema
   useEffect(() => {
+    const defaultTitle = 'ZERÈLIA — Luxury Silk Sarees, Traditional & Designer Weaves';
+    const defaultDesc =
+      'Shop luxury silk sarees, traditional pattu, bridal & designer fancy sarees at Zerelia. Hand-picked heritage weaves & cottons with insured pan-India delivery.';
+
+    let title = defaultTitle;
+    let desc = defaultDesc;
+
     if (currentPage === 'product-detail' && selectedSaree) {
-      document.title = `${selectedSaree.name} — ${selectedSaree.category} | Zerelia`;
+      title = `${selectedSaree.name} (₹${selectedSaree.priceINR}) — ${selectedSaree.category} | Zerelia`;
+      desc = `${selectedSaree.name} in ${selectedSaree.category} for ₹${selectedSaree.priceINR}. ${selectedSaree.description}`;
     } else if (currentPage === 'products') {
-      document.title =
-        selectedCategory && selectedCategory !== 'All'
-          ? `${selectedCategory} | Zerelia Luxury Silk Sarees`
-          : 'All Silk Saree Collections | Zerelia (ZERÈLIA)';
+      if (selectedCategory && selectedCategory !== 'All') {
+        title = `${selectedCategory} Online | Zerelia Traditional Sarees`;
+        desc = `Explore ${selectedCategory} at Zerelia — authentic traditional & handloom sarees with pan-India insured shipping.`;
+      } else {
+        title = 'All Traditional & Pattu Saree Collections | Zerelia (ZERÈLIA)';
+        desc = 'Browse all traditional pattu, silk cotton, Kalyani cotton, linen cotton, and bridal handloom sarees at Zerelia.';
+      }
     } else if (currentPage === 'daily-update') {
-      document.title = "Today's Curated Silk Drops | Zerelia (ZERÈLIA)";
+      title = "Today's Curated Traditional Saree Drops | Zerelia (ZERÈLIA)";
+      desc = 'Discover newly added limited-edition traditional pattu and handloom sarees at Zerelia.';
     } else if (currentPage === 'cart') {
-      document.title = 'Shopping Bag | Zerelia';
+      title = 'Shopping Bag | Zerelia';
     } else if (currentPage === 'checkout') {
-      document.title = 'Checkout | Zerelia';
+      title = 'Checkout | Zerelia';
     } else if (currentPage === 'admin') {
-      document.title = 'Atelier Admin | Zerelia';
-    } else {
-      document.title = 'Zerelia (ZERÈLIA) — Luxury Handloom Silk & Gubbera Pattu Sarees';
+      title = 'Atelier Admin | Zerelia';
+    }
+
+    document.title = title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', desc);
+    }
+
+    const existingSchema = document.getElementById('zerelia-product-schema');
+    if (currentPage === 'product-detail' && selectedSaree) {
+      const schemaScript = existingSchema || document.createElement('script');
+      schemaScript.id = 'zerelia-product-schema';
+      schemaScript.setAttribute('type', 'application/ld+json');
+      schemaScript.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: selectedSaree.name,
+        description: selectedSaree.description,
+        category: selectedSaree.category,
+        sku: selectedSaree.id,
+        brand: {
+          '@type': 'Brand',
+          name: 'Zerelia',
+        },
+        offers: {
+          '@type': 'Offer',
+          url: window.location.href,
+          priceCurrency: 'INR',
+          price: selectedSaree.priceINR,
+          availability: selectedSaree.inStock
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+        },
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: selectedSaree.rating,
+          reviewCount: selectedSaree.reviewsCount,
+        },
+      });
+      if (!existingSchema) {
+        document.head.appendChild(schemaScript);
+      }
+    } else if (existingSchema) {
+      existingSchema.remove();
     }
   }, [currentPage, selectedCategory, selectedSaree]);
 
