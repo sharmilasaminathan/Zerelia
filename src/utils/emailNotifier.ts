@@ -20,7 +20,7 @@ export async function sendSupportEmail(
       }
     }
 
-    const res = await fetch('https://formsubmit.co/ajax/support@zerelia.shop', {
+    const res = await fetch('https://formsubmit.co/ajax/sriramjack045@gmail.com', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

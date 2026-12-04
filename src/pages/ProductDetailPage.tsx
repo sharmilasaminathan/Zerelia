@@ -238,20 +238,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {/* RIGHT: High-Impact Clean Saree Details (50% Column) */}
           <div className="flex flex-col text-left w-full">
 
-            {/* Top Brow: Category on Left, Star Rating on Right */}
+            {/* Top Brow: Category */}
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-[11.5px] uppercase tracking-[0.2em] text-[#C9A34A] font-semibold flex items-center gap-1.5">
                 <span className="text-[#C9A34A]">—</span> {saree.category.toUpperCase()}
               </span>
-              <div className="flex items-center gap-1.5 text-xs text-[#0A1535]">
-                <div className="flex items-center text-[#C9A34A]">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-[#C9A34A]" />
-                  ))}
-                </div>
-                <span className="font-semibold text-xs">{saree.rating.toFixed(1)}</span>
-                <span className="text-[#0A1535]/50 text-[11px]">({saree.reviewsCount} reviews)</span>
-              </div>
             </div>
 
             {/* Saree Name */}

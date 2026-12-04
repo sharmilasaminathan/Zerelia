@@ -184,7 +184,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     b2g1DiscountINR,
     freeCount,
     finalTotalINR,
-  } = calculateCartPricing(items); // Includes Buy 2 Get 1 Free Silk Cotton discount + Free insured air shipping
+  } = calculateCartPricing(items);
+  const shippingFeeINR = Number(localStorage.getItem('zerelia_shipping_fee') || 0);
+  const payableTotalINR = finalTotalINR + shippingFeeINR;
 
   // Copy UPI ID
   const handleCopyUpi = () => {
@@ -253,18 +255,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       payment_status: 'under_review',
       utr_number: utrTransactionId.trim() || undefined,
       payment_screenshot: paymentScreenshot || undefined,
-      total_amount_inr: finalTotalINR,
+      total_amount_inr: payableTotalINR,
       items: items,
       status: 'pending_verification',
     });
 
     // Notify support@zerelia.shop about the new order
-    sendSupportEmail(`New Zerelia Order #${newOrderId} (₹${finalTotalINR.toLocaleString('en-IN')})`, {
+    sendSupportEmail(`New Zerelia Order #${newOrderId} (₹${payableTotalINR.toLocaleString('en-IN')})`, {
       OrderNumber: newOrderId,
       Customer: customerName.trim() || 'Valued Patron',
       Email: cleanEmail,
       Phone: `+91 ${cleanPhone}`,
-      TotalINR: `₹${finalTotalINR.toLocaleString('en-IN')}`,
+      TotalINR: `₹${payableTotalINR.toLocaleString('en-IN')}`,
       UTR: utrTransactionId.trim() || 'Not provided',
       Address: `${address.trim()}, ${city.trim()}, ${state} - ${pincode.trim()}`,
       Items: items.map((i) => `${i.saree.name} x${i.quantity}`).join(', '),
@@ -554,18 +556,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center text-emerald-800">
+                <div className="flex justify-between items-center text-[#0A1535]/80">
                   <span className="flex items-center gap-1 text-[11px]">
-                    <Truck className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Express Air Shipping</span>
+                    <Truck className="w-3.5 h-3.5 text-[#C9A34A]" />
+                    <span>Shipping Charge</span>
                   </span>
-                  <span className="font-bold text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
-                    FREE
+                  <span className="font-bold text-[11px] text-emerald-700">
+                    {shippingFeeINR > 0 ? `+${formatPrice(shippingFeeINR, currentCurrency)}` : 'FREE'}
                   </span>
                 </div>
                 <div className="border-t border-[#0A1535]/10 pt-2 flex justify-between items-baseline">
                   <span className="font-bold text-[#0A1535]">Total Amount</span>
-                  <span className="text-base font-bold text-[#0A1535]">{formatPrice(finalTotalINR, currentCurrency)}</span>
+                  <span className="text-base font-bold text-[#0A1535]">{formatPrice(payableTotalINR, currentCurrency)}</span>
                 </div>
               </div>
             </div>
@@ -1335,13 +1337,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center text-emerald-800">
+                <div className="flex justify-between items-center text-[#0A1535]/80">
                   <span className="flex items-center gap-1">
-                    <Truck className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Complimentary Express Air Shipping</span>
+                    <Truck className="w-3.5 h-3.5 text-[#C9A34A]" />
+                    <span>Shipping Charge</span>
                   </span>
-                  <span className="font-bold uppercase tracking-wider text-[11px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200">
-                    FREE
+                  <span className="font-bold text-xs text-emerald-700">
+                    {shippingFeeINR > 0 ? `+${formatPrice(shippingFeeINR, currentCurrency)}` : 'FREE'}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-[#0A1535]/60 text-[11px]">
@@ -1352,7 +1354,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   <span className="font-bold text-[#0A1535]">Total Amount</span>
                   <div className="text-right">
                     <span className="text-lg sm:text-xl font-bold text-[#0A1535]">
-                      {formatPrice(finalTotalINR, currentCurrency)}
+                      {formatPrice(payableTotalINR, currentCurrency)}
                     </span>
                     <p className="text-[10px] text-[#0A1535]/45 font-light">All GST &amp; Taxes Included</p>
                   </div>

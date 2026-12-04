@@ -60,6 +60,7 @@ export const AccountPage: React.FC<AccountPageProps> = ({
   const [isSearchingTracking, setIsSearchingTracking] = useState(false);
   const [trackingSearchResult, setTrackingSearchResult] = useState<SupabaseOrder[] | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [selectedOrderDetail, setSelectedOrderDetail] = useState<SupabaseOrder | null>(null);
 
   // Sign in form state
   const [name, setName] = useState('');
@@ -196,7 +197,10 @@ export const AccountPage: React.FC<AccountPageProps> = ({
         className="bg-white rounded-2xl border border-[#0A1535]/12 p-4 sm:p-5 shadow-2xs space-y-3"
       >
         <div
-          onClick={() => setExpandedTrackingOrder(isExpanded ? null : key)}
+          onClick={() => {
+            setSelectedOrderDetail(order);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#0A1535]/8 cursor-pointer hover:opacity-85 transition-opacity"
         >
           <div>
@@ -373,7 +377,174 @@ export const AccountPage: React.FC<AccountPageProps> = ({
           </div>
         )}
 
-        {activeTab === 'orders' ? (
+        {selectedOrderDetail ? (
+          (() => {
+            const ord = selectedOrderDetail;
+            const st = ord.status || 'pending_verification';
+            const isFailed = st === 'payment_failed' || st === 'cancelled';
+            const stepConfirmed = ['confirmed', 'dispatched', 'delivered'].includes(st);
+            const stepDispatched = ['dispatched', 'delivered'].includes(st);
+            const stepDelivered = st === 'delivered';
+            const badge = getStatusBadge(st);
+            const StatusIcon = badge.Icon;
+
+            const timelineSteps = [
+              {
+                title: 'Order Placed',
+                desc: ord.created_at
+                  ? `Placed on ${new Date(ord.created_at).toLocaleString('en-IN')}`
+                  : 'Order received by Zerelia',
+                done: true,
+                failed: false,
+              },
+              {
+                title: isFailed
+                  ? st === 'payment_failed'
+                    ? 'Payment Failed'
+                    : 'Order Cancelled'
+                  : stepConfirmed
+                  ? 'Order Confirmed'
+                  : 'Under Verification',
+                desc: isFailed
+                  ? 'Please contact support@zerelia.shop or WhatsApp +91 79047 57469.'
+                  : stepConfirmed
+                  ? 'Payment verified & order confirmed by Zerelia.'
+                  : 'Verifying your UPI payment...',
+                done: stepConfirmed,
+                failed: isFailed,
+              },
+              {
+                title: 'Shipped / Dispatched',
+                desc: ord.tracking_number
+                  ? `${ord.courier_name || 'Courier'}: AWB ${ord.tracking_number}`
+                  : stepDispatched
+                  ? 'Your saree has been dispatched.'
+                  : 'Waiting for dispatch',
+                done: stepDispatched,
+                failed: false,
+              },
+              {
+                title: 'Delivered',
+                desc: stepDelivered ? 'Delivered to your address.' : 'Estimated delivery in 4–6 business days',
+                done: stepDelivered,
+                failed: false,
+              },
+            ];
+
+            return (
+              <div className="space-y-5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrderDetail(null)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0A1535]/70 hover:text-[#C9A34A] cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back to My Orders</span>
+                </button>
+
+                <div className="bg-white rounded-2xl border border-[#0A1535]/12 p-5 sm:p-6 shadow-2xs space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#0A1535]/10">
+                    <div>
+                      <p className="text-sm font-mono font-bold text-[#0A1535]">Order #{ord.order_number}</p>
+                      <p className="text-xs text-[#0A1535]/60 mt-0.5">
+                        Total: <strong>₹{Number(ord.total_amount_inr || 0).toLocaleString('en-IN')}</strong>
+                      </p>
+                    </div>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border ${badge.cls}`}>
+                      <StatusIcon className="w-4 h-4" />
+                      <span>{badge.label}</span>
+                    </span>
+                  </div>
+
+                  {/* Flipkart / Meesho Style Vertical Tracking Timeline */}
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#0A1535]/70 mb-4">
+                      Order Tracking Status
+                    </h3>
+                    <div className="space-y-0">
+                      {timelineSteps.map((step, i) => (
+                        <div key={i} className="flex gap-3.5 relative pb-6 last:pb-0">
+                          {i < timelineSteps.length - 1 && (
+                            <div
+                              className={`absolute left-[11px] top-6 bottom-0 w-0.5 ${
+                                step.done ? 'bg-emerald-500' : 'bg-[#0A1535]/15'
+                              }`}
+                            />
+                          )}
+                          <div
+                            className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 z-10 text-[11px] font-bold ${
+                              step.failed
+                                ? 'bg-rose-600 text-white'
+                                : step.done
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-[#0A1535]/10 text-[#0A1535]/40'
+                            }`}
+                          >
+                            {step.failed ? '✕' : step.done ? '✓' : i + 1}
+                          </div>
+                          <div>
+                            <p
+                              className={`text-xs font-bold ${
+                                step.failed
+                                  ? 'text-rose-700'
+                                  : step.done
+                                  ? 'text-[#0A1535]'
+                                  : 'text-[#0A1535]/45'
+                              }`}
+                            >
+                              {step.title}
+                            </p>
+                            <p className="text-[11px] text-[#0A1535]/60 mt-0.5">{step.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Products in Order */}
+                  <div className="pt-4 border-t border-[#0A1535]/10 space-y-2.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#0A1535]/70">
+                      Items Ordered
+                    </h3>
+                    {Array.isArray(ord.items) &&
+                      ord.items.map((it: any, i: number) => (
+                        <div key={i} className="flex items-center gap-3 p-2.5 rounded-xl bg-[#FDFBF7] border border-[#0A1535]/8">
+                          {it.saree?.image && (
+                            <img
+                              src={it.saree.image}
+                              alt={it.saree?.name || 'Saree'}
+                              className="w-14 h-16 rounded-lg object-cover border border-[#0A1535]/10 shrink-0"
+                            />
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-serif font-bold text-[#0A1535] truncate">
+                              {it.saree?.name || 'Saree'}
+                            </p>
+                            <p className="text-[11px] text-[#0A1535]/60">
+                              {it.saree?.category ? `${it.saree.category} · ` : ''}Qty: {it.quantity || 1}
+                            </p>
+                          </div>
+                          {it.saree?.priceINR && (
+                            <p className="text-xs font-bold text-[#0A1535] shrink-0">
+                              ₹{(Number(it.saree.priceINR) * Number(it.quantity || 1)).toLocaleString('en-IN')}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Shipping Address */}
+                  {ord.shipping_address && (
+                    <div className="pt-4 border-t border-[#0A1535]/10 text-xs text-[#0A1535]/75">
+                      <span className="font-bold text-[#0A1535] block mb-1">Delivery Address</span>
+                      {ord.shipping_address}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()
+        ) : activeTab === 'orders' ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-serif font-bold text-[#0A1535]">Your Orders ({patronOrders.length})</h2>
