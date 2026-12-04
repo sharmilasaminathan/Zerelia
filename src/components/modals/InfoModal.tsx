@@ -10,6 +10,7 @@ interface InfoModalProps {
 export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
+  const [reason, setReason] = useState('Order Status / Tracking');
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -28,9 +29,10 @@ export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
     }
     setError('');
     setSending(true);
-    await sendSupportEmail(`Contact Us Inquiry from ${name.trim()}`, {
+    sendSupportEmail(`Contact Us (${reason}) - ${name.trim()}`, {
       Name: name.trim(),
       Contact: contact.trim(),
+      Reason: reason,
       Message: message.trim(),
       Source: 'Footer Contact Us Form',
     });
@@ -140,6 +142,22 @@ export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0A1535]/20 text-xs focus:outline-none focus:border-[#C9A34A]"
                     required
                   />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1535]/80 mb-1">
+                    Reason for Contact *
+                  </label>
+                  <select
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0A1535]/20 text-xs focus:outline-none focus:border-[#C9A34A]"
+                  >
+                    <option value="Order Status / Tracking">Order Status / Tracking</option>
+                    <option value="Payment Verification">Payment Verification</option>
+                    <option value="Product / Saree Inquiry">Product / Saree Inquiry</option>
+                    <option value="Bulk / Bridal Order">Bulk / Bridal Order</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1535]/80 mb-1">
