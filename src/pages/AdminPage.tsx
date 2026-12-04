@@ -487,8 +487,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         ...(newPaymentStatus ? { payment_status: newPaymentStatus } : {})
       });
     }
-    showNotification(`Order status updated to "${newStatus.replace('_', ' ').toUpperCase()}".`);
-    await updateOrderStatusInSupabase(orderIdOrNumber, newStatus, newPaymentStatus);
+    const ok = await updateOrderStatusInSupabase(orderIdOrNumber, newStatus, newPaymentStatus);
+    if (ok) {
+      showNotification(`Order status updated to "${newStatus.replace('_', ' ').toUpperCase()}".`);
+    } else {
+      showNotification('Cloud DB update blocked (check Supabase RLS UPDATE policy on orders table).');
+    }
   };
 
   const handleSaveShipmentDetails = async () => {

@@ -416,24 +416,33 @@ export async function updateOrderStatusInSupabase(
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderIdOrNumber);
     let error: any = null;
+    let updatedRows: any[] | null = null;
 
     if (isUuid) {
       const res = await supabase
         .from('orders')
         .update(payload)
-        .eq('id', orderIdOrNumber);
+        .eq('id', orderIdOrNumber)
+        .select('id, status');
       error = res.error;
+      updatedRows = res.data;
     } else {
       const res = await supabase
         .from('orders')
         .update(payload)
-        .eq('order_number', orderIdOrNumber);
+        .eq('order_number', orderIdOrNumber)
+        .select('id, status');
       error = res.error;
+      updatedRows = res.data;
     }
 
     if (error) {
       console.warn('[Supabase] Error updating order status in cloud:', error.message);
-      return true; // Still true since local storage updated successfully
+      return false;
+    }
+    if (!updatedRows || updatedRows.length === 0) {
+      console.warn('[Supabase] Order status update affected 0 rows (check RLS UPDATE policy on orders table).');
+      return false;
     }
     return true;
   } catch (err) {
