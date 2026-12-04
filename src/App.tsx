@@ -316,10 +316,12 @@ export default function App() {
         setTimeout(() => {
           const el = document.getElementById('showcase-circles');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+        }, 180);
       } else {
-        const el = document.getElementById('showcase-circles');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+          const el = document.getElementById('showcase-circles');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
       }
       return;
     }

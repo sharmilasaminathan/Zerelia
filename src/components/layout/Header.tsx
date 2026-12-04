@@ -95,12 +95,12 @@ const HeaderActionIcons: React.FC<ActionButtonsProps> = ({
   const badgeClass = `absolute -top-1 -right-1 ${badgeSize} px-1 rounded-full bg-[#C9A34A] text-[#0A1535] text-[9px] font-semibold flex items-center justify-center tabular-nums leading-none shadow-sm`;
 
   return (
-    <div className={compact ? 'flex items-center gap-2 pl-1' : 'flex items-center gap-3'}>
+    <div className={compact ? 'flex items-center gap-1.5 sm:gap-2 pl-0 sm:pl-1' : 'flex items-center gap-3'}>
       {onOpenSearch && (
         <button
           type="button"
           onClick={onOpenSearch}
-          className={sharedBtnClass}
+          className={`hidden md:flex ${sharedBtnClass}`}
           title="Search Sarees"
           aria-label="Search Sarees"
         >
@@ -129,7 +129,7 @@ const HeaderActionIcons: React.FC<ActionButtonsProps> = ({
         <button
           type="button"
           onClick={onOpenProfile}
-          className={sharedBtnClass}
+          className={`hidden md:flex ${sharedBtnClass}`}
           title="Profile"
           aria-label="Profile"
         >
@@ -181,10 +181,10 @@ export const Header: React.FC<HeaderProps> = ({
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
 
@@ -228,17 +228,30 @@ export const Header: React.FC<HeaderProps> = ({
       <header className="site-head select-none">
         <div className="w-full px-3 sm:px-8 lg:px-10">
           <div className="head-row">
-            {/* Left: Hamburger Button on Mobile / Navigation Links on Desktop */}
-            <div className="flex items-center justify-start">
+            {/* Left: Hamburger & Search on Mobile / Navigation Links on Desktop */}
+            <div className="flex items-center justify-start gap-1.5">
               {/* Mobile Hamburger Toggle Button */}
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="md:hidden w-8 h-8 rounded-full border border-[rgba(201,163,74,0.35)] hover:border-[#C9A34A] bg-transparent hover:bg-[#C9A34A]/12 text-[#E2C98A] hover:text-[#F8F5EF] flex items-center justify-center transition-all cursor-pointer"
+                className="md:hidden w-8 h-8 rounded-full border border-[rgba(201,163,74,0.35)] hover:border-[#C9A34A] bg-transparent hover:bg-[#C9A34A]/12 text-[#E2C98A] hover:text-[#F8F5EF] flex items-center justify-center transition-all cursor-pointer shrink-0"
                 aria-label="Open Navigation Menu"
               >
                 <Menu className="w-4 h-4" />
               </button>
+
+              {/* Mobile Search Toggle Button (Symmetric Left) */}
+              {onOpenSearch && (
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  className="md:hidden w-8 h-8 rounded-full border border-[rgba(201,163,74,0.35)] hover:border-[#C9A34A] bg-transparent hover:bg-[#C9A34A]/12 text-[#E2C98A] hover:text-[#F8F5EF] flex items-center justify-center transition-all cursor-pointer shrink-0"
+                  aria-label="Search Sarees"
+                  title="Search Sarees"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                </button>
+              )}
 
               {/* Desktop Left Nav Links */}
               <nav className="nav-left hidden md:flex" aria-label="Main navigation">
@@ -295,7 +308,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Drawer Panel */}
           <aside
-            className="fixed top-0 left-0 bottom-0 w-[285px] max-w-[85vw] bg-[#0A1535] text-[#FDFBF7] z-[70] border-r border-[#C9A34A]/30 p-5 flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-300"
+            className="fixed top-0 left-0 bottom-0 w-[285px] max-w-[85vw] bg-[#0A1535] text-[#FDFBF7] z-[70] border-r border-[#C9A34A]/30 p-5 flex flex-col justify-between gap-4 overflow-y-auto shadow-2xl animate-in slide-in-from-left duration-300"
             aria-label="Mobile Navigation Menu"
           >
             {/* Top Bar with Logo & Close Button */}
@@ -366,7 +379,20 @@ export const Header: React.FC<HeaderProps> = ({
                 <p className="text-[9px] font-bold tracking-[0.2em] text-[#C9A34A] uppercase mb-2.5">
                   Direct Boutique Access
                 </p>
-                <div className="grid grid-cols-3 gap-1.5 text-xs">
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  {onOpenSearch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        onOpenSearch();
+                      }}
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[11px] font-medium cursor-pointer"
+                    >
+                      <Search className="w-3.5 h-3.5 text-[#C9A34A]" />
+                      <span>Search</span>
+                    </button>
+                  )}
                   {onOpenProfile && (
                     <button
                       type="button"
@@ -374,7 +400,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMobileMenuOpen(false);
                         onOpenProfile();
                       }}
-                      className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[10.5px] font-medium"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[11px] font-medium cursor-pointer"
                     >
                       <User className="w-3.5 h-3.5 text-[#C9A34A]" />
                       <span>Account</span>
@@ -387,7 +413,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMobileMenuOpen(false);
                         onOpenWishlist();
                       }}
-                      className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[10.5px] font-medium"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded border border-[#C9A34A]/30 text-[#FDFBF7] hover:border-[#C9A34A] hover:bg-[#C9A34A]/10 transition-all text-[11px] font-medium cursor-pointer"
                     >
                       <Heart className="w-3.5 h-3.5 text-[#C9A34A]" />
                       <span>Wishlist ({wishlistCount})</span>
@@ -400,7 +426,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMobileMenuOpen(false);
                         onOpenCart();
                       }}
-                      className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded bg-[#C9A34A] text-[#0A1535] font-semibold hover:bg-[#D6B779] transition-all text-[10.5px]"
+                      className="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded bg-[#C9A34A] text-[#0A1535] font-semibold hover:bg-[#D6B779] transition-all text-[11px] cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>Bag ({cartCount})</span>
