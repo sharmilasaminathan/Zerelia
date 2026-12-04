@@ -414,14 +414,16 @@ export async function updateOrderStatusInSupabase(
       payload.payment_status = paymentStatus;
     }
 
-    // Try matching by id first
-    let { error } = await supabase
-      .from('orders')
-      .update(payload)
-      .eq('id', orderIdOrNumber);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderIdOrNumber);
+    let error: any = null;
 
-    // If no match or error, try matching by order_number
-    if (error || !orderIdOrNumber.includes('-')) {
+    if (isUuid) {
+      const res = await supabase
+        .from('orders')
+        .update(payload)
+        .eq('id', orderIdOrNumber);
+      error = res.error;
+    } else {
       const res = await supabase
         .from('orders')
         .update(payload)
@@ -523,12 +525,16 @@ export async function updateOrderShipmentInSupabase(
       supabasePayload.tracking_history = updatedOrder.tracking_history;
     }
 
-    let { error } = await supabase
-      .from('orders')
-      .update(supabasePayload)
-      .eq('id', orderIdOrNumber);
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderIdOrNumber);
+    let error: any = null;
 
-    if (error || !orderIdOrNumber.includes('-')) {
+    if (isUuid) {
+      const res = await supabase
+        .from('orders')
+        .update(supabasePayload)
+        .eq('id', orderIdOrNumber);
+      error = res.error;
+    } else {
       const res = await supabase
         .from('orders')
         .update(supabasePayload)

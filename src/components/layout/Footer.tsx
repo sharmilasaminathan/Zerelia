@@ -4,7 +4,7 @@ import { ZERELIA_LOGO_BASE64 } from '../../assets/zereliaLogo';
 
 interface FooterProps {
   onNavigate?: (id: string) => void;
-  onOpenInfo?: (type: 'about' | 'shipping') => void;
+  onOpenInfo?: (type: 'about' | 'shipping' | 'contact') => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInfo }) => {
@@ -106,6 +106,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInfo }) => {
                     className="hover:text-[#C9A34A] transition-colors cursor-pointer text-left"
                   >
                     Shipping Policy
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onOpenInfo?.('contact')}
+                    className="hover:text-[#C9A34A] transition-colors cursor-pointer text-left"
+                  >
+                    Contact Us
                   </button>
                 </li>
               </ul>

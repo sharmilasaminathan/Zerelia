@@ -28,7 +28,7 @@ import { WishlistDrawer } from './components/modals/WishlistDrawer';
 import { QuickViewModal } from './components/modals/QuickViewModal';
 import { SearchModal } from './components/modals/SearchModal';
 import { ConciergeModal } from './components/modals/ConciergeModal';
-import { ProfileModal } from './components/modals/ProfileModal';
+import { AccountPage } from './pages/AccountPage';
 import { InfoModal } from './components/modals/InfoModal';
 import { Check, MessageCircle, Home, Sparkles, Heart, ShoppingBag, User } from 'lucide-react';
 
@@ -75,8 +75,8 @@ export default function App() {
     loadSupabaseSarees();
   }, []);
 
-  // Page Navigation State ('home' vs 'products' vs 'product-detail' vs 'cart' vs 'checkout' vs 'admin' vs 'daily-update')
-  const [currentPage, setCurrentPage] = useState<'home' | 'products' | 'product-detail' | 'cart' | 'checkout' | 'admin' | 'daily-update'>(() => {
+  // Page Navigation State ('home' vs 'products' vs 'product-detail' vs 'cart' vs 'checkout' vs 'admin' vs 'daily-update' vs 'account' vs 'orders')
+  const [currentPage, setCurrentPage] = useState<'home' | 'products' | 'product-detail' | 'cart' | 'checkout' | 'admin' | 'daily-update' | 'account' | 'orders'>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
       if (path === '/admin' || path.startsWith('/admin')) {
@@ -93,6 +93,12 @@ export default function App() {
       }
       if (path === '/checkout') {
         return 'checkout';
+      }
+      if (path === '/account') {
+        return 'account';
+      }
+      if (path === '/orders') {
+        return 'orders';
       }
     }
     return 'home';
@@ -112,6 +118,10 @@ export default function App() {
         setCurrentPage('cart');
       } else if (path === '/checkout') {
         setCurrentPage('checkout');
+      } else if (path === '/account') {
+        setCurrentPage('account');
+      } else if (path === '/orders') {
+        setCurrentPage('orders');
       } else if (path === '/' || path === '') {
         setCurrentPage('home');
       }
@@ -150,6 +160,10 @@ export default function App() {
       title = 'Shopping Bag | Zerelia';
     } else if (currentPage === 'checkout') {
       title = 'Checkout | Zerelia';
+    } else if (currentPage === 'account') {
+      title = 'My Account | Zerelia';
+    } else if (currentPage === 'orders') {
+      title = 'My Orders & Tracking | Zerelia';
     } else if (currentPage === 'admin') {
       title = 'Atelier Admin | Zerelia';
     }
@@ -251,8 +265,7 @@ export default function App() {
   const [quickViewSaree, setQuickViewSaree] = useState<SareeProduct | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isConciergeOpen, setIsConciergeOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [infoModalType, setInfoModalType] = useState<'about' | 'shipping' | null>(null);
+  const [infoModalType, setInfoModalType] = useState<'about' | 'shipping' | 'contact' | null>(null);
 
   // Toast Notification State
   const [toast, setToast] = useState<{
@@ -431,7 +444,10 @@ export default function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenWishlist={() => setIsWishlistOpen(true)}
-        onOpenProfile={() => setIsProfileOpen(true)}
+        onOpenProfile={() => {
+          setCurrentPage('account');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       {/* Main Content Area */}
@@ -620,8 +636,20 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenOrderHistory={() => {
-              setIsProfileOpen(true);
+              setCurrentPage('orders');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+          />
+        ) : currentPage === 'account' || currentPage === 'orders' ? (
+          <AccountPage
+            initialTab={currentPage === 'orders' ? 'orders' : 'profile'}
+            wishlistCount={wishlistIds.length}
+            onNavigateHome={() => {
+              setCurrentPage('home');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenWishlist={() => setIsWishlistOpen(true)}
+            onOpenConcierge={() => setIsConciergeOpen(true)}
           />
         ) : (
           <>
@@ -722,14 +750,6 @@ export default function App() {
       <ConciergeModal
         isOpen={isConciergeOpen}
         onClose={() => setIsConciergeOpen(false)}
-      />
-
-      <ProfileModal
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        wishlistCount={wishlistIds.length}
-        onOpenWishlist={() => setIsWishlistOpen(true)}
-        onOpenConcierge={() => setIsConciergeOpen(true)}
       />
 
       <InfoModal
@@ -858,11 +878,18 @@ export default function App() {
         {/* 5. Account / Profile */}
         <button
           type="button"
-          onClick={() => setIsProfileOpen(true)}
-          className="flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-[#FDFBF7]/70 hover:text-[#FDFBF7] transition-all cursor-pointer"
+          onClick={() => {
+            setCurrentPage('account');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className={`flex flex-col items-center justify-center py-1 px-2.5 rounded-lg transition-all cursor-pointer ${
+            currentPage === 'account' || currentPage === 'orders'
+              ? 'text-[#C9A34A]'
+              : 'text-[#FDFBF7]/70 hover:text-[#FDFBF7]'
+          }`}
           aria-label="Account Profile"
         >
-          <User className="w-5 h-5 stroke-[1.5]" />
+          <User className={`w-5 h-5 ${currentPage === 'account' || currentPage === 'orders' ? 'stroke-[2.2]' : 'stroke-[1.5]'}`} />
           <span className="text-[9px] tracking-wider uppercase font-medium mt-1">Account</span>
         </button>
       </nav>

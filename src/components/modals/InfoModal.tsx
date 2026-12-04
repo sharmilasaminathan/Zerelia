@@ -1,15 +1,49 @@
-import React from 'react';
-import { X, Sparkles, Truck, ShieldCheck, MessageCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Sparkles, Truck, ShieldCheck, MessageCircle, Mail, Send, CheckCircle2 } from 'lucide-react';
+import { sendSupportEmail } from '../../utils/emailNotifier';
 
 interface InfoModalProps {
-  type: 'about' | 'shipping' | null;
+  type: 'about' | 'shipping' | 'contact' | null;
   onClose: () => void;
 }
 
 export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
+  const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+
   if (!type) return null;
 
   const isAbout = type === 'about';
+  const isContact = type === 'contact';
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !contact.trim() || !message.trim()) {
+      setError('Please fill in your name, email/phone, and message.');
+      return;
+    }
+    setError('');
+    setSending(true);
+    const ok = await sendSupportEmail(`Contact Us Inquiry from ${name.trim()}`, {
+      Name: name.trim(),
+      Contact: contact.trim(),
+      Message: message.trim(),
+      Source: 'Footer Contact Us Form',
+    });
+    setSending(false);
+    if (ok) {
+      setSent(true);
+      setName('');
+      setContact('');
+      setMessage('');
+    } else {
+      setError('Unable to send right now. Please message us on WhatsApp or email support@zerelia.shop.');
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 animate-fadeIn">
@@ -23,11 +57,13 @@ export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
           <div className="flex items-center gap-2">
             {isAbout ? (
               <Sparkles className="w-5 h-5 text-[#C9A34A]" />
+            ) : isContact ? (
+              <Mail className="w-5 h-5 text-[#C9A34A]" />
             ) : (
               <Truck className="w-5 h-5 text-[#C9A34A]" />
             )}
             <h2 className="text-base sm:text-lg font-serif font-bold uppercase tracking-wider">
-              {isAbout ? 'About Zerelia' : 'Shipping Policy'}
+              {isAbout ? 'About Zerelia' : isContact ? 'Contact Us' : 'Shipping Policy'}
             </h2>
           </div>
 
@@ -56,6 +92,82 @@ export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
                 <span>Every saree is quality-checked before dispatch for complete peace of mind.</span>
               </div>
             </>
+          ) : isContact ? (
+            sent ? (
+              <div className="py-6 text-center space-y-3">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                <h3 className="text-base font-serif font-bold text-[#0A1535]">Message Sent!</h3>
+                <p className="text-xs text-[#0A1535]/75">
+                  Thank you for reaching out. Our team at <strong>support@zerelia.shop</strong> will reply shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSent(false);
+                    onClose();
+                  }}
+                  className="px-5 py-2 rounded-xl bg-[#0A1535] text-[#FDFBF7] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleContactSubmit} className="space-y-3">
+                <p className="text-xs text-[#0A1535]/75">
+                  Have a question about a saree, order, or custom draping? Send us a message and it goes straight to <strong>support@zerelia.shop</strong>.
+                </p>
+                {error && (
+                  <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+                )}
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1535]/80 mb-1">
+                    Your Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Divya Krishnan"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0A1535]/20 text-xs focus:outline-none focus:border-[#C9A34A]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1535]/80 mb-1">
+                    Email or WhatsApp Number *
+                  </label>
+                  <input
+                    type="text"
+                    value={contact}
+                    onChange={(e) => setContact(e.target.value)}
+                    placeholder="e.g. name@email.com or +91 98765 43210"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0A1535]/20 text-xs focus:outline-none focus:border-[#C9A34A]"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-[#0A1535]/80 mb-1">
+                    Message *
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="How can we help you?"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0A1535]/20 text-xs focus:outline-none focus:border-[#C9A34A] resize-none"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="w-full py-2.5 rounded-xl bg-[#0A1535] hover:bg-[#132557] text-[#FDFBF7] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5 text-[#C9A34A]" />
+                  <span>{sending ? 'Sending...' : 'Send Message'}</span>
+                </button>
+              </form>
+            )
           ) : (
             <>
               <p>

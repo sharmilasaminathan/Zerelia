@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sendSupportEmail } from '../utils/emailNotifier';
 import {
   ArrowLeft,
   ShieldCheck,
@@ -255,6 +256,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       total_amount_inr: finalTotalINR,
       items: items,
       status: 'pending_verification',
+    });
+
+    // Notify support@zerelia.shop about the new order
+    sendSupportEmail(`New Zerelia Order #${newOrderId} (₹${finalTotalINR.toLocaleString('en-IN')})`, {
+      OrderNumber: newOrderId,
+      Customer: customerName.trim() || 'Valued Patron',
+      Email: cleanEmail,
+      Phone: `+91 ${cleanPhone}`,
+      TotalINR: `₹${finalTotalINR.toLocaleString('en-IN')}`,
+      UTR: utrTransactionId.trim() || 'Not provided',
+      Address: `${address.trim()}, ${city.trim()}, ${state} - ${pincode.trim()}`,
+      Items: items.map((i) => `${i.saree.name} x${i.quantity}`).join(', '),
     });
 
     // Scroll to top

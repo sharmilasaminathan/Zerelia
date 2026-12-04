@@ -1600,34 +1600,54 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             </td>
 
                             <td className="py-3 px-4">
-                              <select
-                                value={order.status || 'pending_verification'}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  const paymentStatus = val === 'confirmed' ? 'paid' : val === 'payment_failed' ? 'failed' : 'under_review';
-                                  handleUpdateOrderStatus(order.id || order.order_number, val, paymentStatus);
-                                }}
-                                className={`text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-[#060D20] border cursor-pointer ${
-                                  order.status === 'confirmed'
-                                    ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
-                                    : order.status === 'pending_verification'
-                                    ? 'text-amber-400 border-amber-400/50 bg-amber-500/10'
-                                    : order.status === 'payment_failed'
-                                    ? 'text-rose-400 border-rose-500/50 bg-rose-500/10'
-                                    : order.status === 'delivered'
-                                    ? 'text-emerald-400 border-emerald-500/40'
-                                    : order.status === 'dispatched'
-                                    ? 'text-blue-400 border-blue-500/40'
-                                    : 'text-[#C9A34A] border-[#C9A34A]/40'
-                                }`}
-                              >
-                                <option value="pending_verification">⏳ Pending Verification</option>
-                                <option value="confirmed">✓ Confirmed (Approved)</option>
-                                <option value="payment_failed">✕ Payment Failed (Reject)</option>
-                                <option value="dispatched">🚚 Dispatched</option>
-                                <option value="delivered">🎁 Delivered</option>
-                                <option value="cancelled">Cancelled</option>
-                              </select>
+                              <div className="flex flex-col gap-1.5">
+                                {(!order.status || order.status === 'pending_verification') && (
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateOrderStatus(order.id || order.order_number, 'confirmed', 'paid')}
+                                      className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                                    >
+                                      ✓ Confirm
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateOrderStatus(order.id || order.order_number, 'payment_failed', 'failed')}
+                                      className="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                                    >
+                                      ✕ Failure
+                                    </button>
+                                  </div>
+                                )}
+                                <select
+                                  value={order.status || 'pending_verification'}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    const paymentStatus = val === 'confirmed' ? 'paid' : val === 'payment_failed' ? 'failed' : 'under_review';
+                                    handleUpdateOrderStatus(order.id || order.order_number, val, paymentStatus);
+                                  }}
+                                  className={`text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-[#060D20] border cursor-pointer ${
+                                    order.status === 'confirmed'
+                                      ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
+                                      : order.status === 'pending_verification'
+                                      ? 'text-amber-400 border-amber-400/50 bg-amber-500/10'
+                                      : order.status === 'payment_failed'
+                                      ? 'text-rose-400 border-rose-500/50 bg-rose-500/10'
+                                      : order.status === 'delivered'
+                                      ? 'text-emerald-400 border-emerald-500/40'
+                                      : order.status === 'dispatched'
+                                      ? 'text-blue-400 border-blue-500/40'
+                                      : 'text-[#C9A34A] border-[#C9A34A]/40'
+                                  }`}
+                                >
+                                  <option value="pending_verification">⏳ Pending Verification</option>
+                                  <option value="confirmed">✓ Confirmed (Approved)</option>
+                                  <option value="payment_failed">✕ Payment Failed (Reject)</option>
+                                  <option value="dispatched">🚚 Dispatched</option>
+                                  <option value="delivered">🎁 Delivered</option>
+                                  <option value="cancelled">Cancelled</option>
+                                </select>
+                              </div>
                             </td>
 
                             <td className="py-3 px-4 text-right">
