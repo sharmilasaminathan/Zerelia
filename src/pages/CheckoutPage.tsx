@@ -260,17 +260,22 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       status: 'pending_verification',
     });
 
-    // Notify support@zerelia.shop about the new order
-    sendSupportEmail(`New Zerelia Order #${newOrderId} (₹${payableTotalINR.toLocaleString('en-IN')})`, {
-      OrderNumber: newOrderId,
-      Customer: customerName.trim() || 'Valued Patron',
-      Email: cleanEmail,
-      Phone: `+91 ${cleanPhone}`,
-      TotalINR: `₹${payableTotalINR.toLocaleString('en-IN')}`,
-      UTR: utrTransactionId.trim() || 'Not provided',
-      Address: `${address.trim()}, ${city.trim()}, ${state} - ${pincode.trim()}`,
-      Items: items.map((i) => `${i.saree.name} x${i.quantity}`).join(', '),
-    });
+    // Notify support@zerelia.shop (Gmail) + send auto-confirmation email to customer
+    sendSupportEmail(
+      `New Zerelia Order #${newOrderId} (₹${payableTotalINR.toLocaleString('en-IN')})`,
+      {
+        OrderNumber: newOrderId,
+        Customer: customerName.trim() || 'Valued Patron',
+        Email: cleanEmail,
+        Phone: `+91 ${cleanPhone}`,
+        TotalINR: `₹${payableTotalINR.toLocaleString('en-IN')}`,
+        UTR: utrTransactionId.trim() || 'Not provided',
+        Address: `${address.trim()}, ${city.trim()}, ${state} - ${pincode.trim()}`,
+        Items: items.map((i) => `${i.saree.name} x${i.quantity}`).join(', '),
+      },
+      cleanEmail,
+      `Namaste ${customerName.trim() || 'Valued Patron'},\n\nThank you for shopping with ZERÈLIA! Your order #${newOrderId} (₹${payableTotalINR.toLocaleString('en-IN')}) has been received and is under verification.\n\nItems: ${items.map((i) => `${i.saree.name} x${i.quantity}`).join(', ')}\n\nYou can track your live order status anytime at https://www.zerelia.shop/orders\n\nWarm regards,\nZERÈLIA Atelier\nsupport@zerelia.shop | WhatsApp: +91 79047 57469`
+    );
 
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
