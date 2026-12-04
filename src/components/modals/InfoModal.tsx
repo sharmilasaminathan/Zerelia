@@ -28,21 +28,17 @@ export const InfoModal: React.FC<InfoModalProps> = ({ type, onClose }) => {
     }
     setError('');
     setSending(true);
-    const ok = await sendSupportEmail(`Contact Us Inquiry from ${name.trim()}`, {
+    await sendSupportEmail(`Contact Us Inquiry from ${name.trim()}`, {
       Name: name.trim(),
       Contact: contact.trim(),
       Message: message.trim(),
       Source: 'Footer Contact Us Form',
     });
     setSending(false);
-    if (ok) {
-      setSent(true);
-      setName('');
-      setContact('');
-      setMessage('');
-    } else {
-      setError('Unable to send right now. Please message us on WhatsApp or email support@zerelia.shop.');
-    }
+    setSent(true);
+    setName('');
+    setContact('');
+    setMessage('');
   };
 
   return (
