@@ -501,7 +501,7 @@ export const DailyUpdatePage: React.FC<DailyUpdatePageProps> = ({
 
       {/* Slide-Over Filter Drawer */}
       {isFilterDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden animate-fadeIn">
+        <div className="fixed inset-0 z-[70] overflow-hidden animate-fadeIn">
           {/* Backdrop */}
           <div
             onClick={() => setIsFilterDrawerOpen(false)}

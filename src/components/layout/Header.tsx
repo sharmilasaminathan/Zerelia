@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, MessageCircle, Sparkles, ChevronRight, Heart, User, ShoppingBag, Truck, Package } from 'lucide-react';
+import { Menu, X, MessageCircle, Sparkles, ChevronRight, Heart, User, ShoppingBag, Truck, Search } from 'lucide-react';
 import { ZERELIA_LOGO_BASE64 } from '../../assets/zereliaLogo';
 
 const ANNOUNCEMENTS = [
   '✦ Silk sarees, hand-picked from master weavers ✦',
-  '✦ Order directly on WhatsApp: +91 98765 43210 ✦',
+  '✦ Order directly on WhatsApp: +91 79047 57469 ✦',
   '✦ Complimentary insured shipping across India ✦',
   '✦ 100% pure handloom silk mark certified ✦'
 ];
@@ -13,6 +13,7 @@ interface HeaderProps {
   onNavigate?: (id: string) => void;
   cartCount?: number;
   wishlistCount?: number;
+  onOpenSearch?: () => void;
   onOpenCart?: () => void;
   onOpenWishlist?: () => void;
   onOpenProfile?: () => void;
@@ -71,6 +72,7 @@ const CartIcon: React.FC<{ sizeClass?: string }> = ({ sizeClass = 'w-[18px] h-[1
 interface ActionButtonsProps {
   cartCount: number;
   wishlistCount: number;
+  onOpenSearch?: () => void;
   onOpenWishlist?: () => void;
   onOpenProfile?: () => void;
   onOpenCart?: () => void;
@@ -80,6 +82,7 @@ interface ActionButtonsProps {
 const HeaderActionIcons: React.FC<ActionButtonsProps> = ({
   cartCount,
   wishlistCount,
+  onOpenSearch,
   onOpenWishlist,
   onOpenProfile,
   onOpenCart,
@@ -93,6 +96,18 @@ const HeaderActionIcons: React.FC<ActionButtonsProps> = ({
 
   return (
     <div className={compact ? 'flex items-center gap-2 pl-1' : 'flex items-center gap-3'}>
+      {onOpenSearch && (
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          className={sharedBtnClass}
+          title="Search Sarees"
+          aria-label="Search Sarees"
+        >
+          <Search className={iconSize} />
+        </button>
+      )}
+
       {onOpenWishlist && (
         <button
           type="button"
@@ -131,9 +146,11 @@ const HeaderActionIcons: React.FC<ActionButtonsProps> = ({
           aria-label={`Cart (${cartCount})`}
         >
           <CartIcon sizeClass={iconSize} />
-          <span className={badgeClass}>
-            {cartCount}
-          </span>
+          {cartCount > 0 && (
+            <span className={badgeClass}>
+              {cartCount}
+            </span>
+          )}
         </button>
       )}
     </div>
@@ -144,6 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   cartCount = 0,
   wishlistCount = 0,
+  onOpenSearch,
   onOpenCart,
   onOpenWishlist,
   onOpenProfile
@@ -248,10 +266,11 @@ export const Header: React.FC<HeaderProps> = ({
               <div className="nav-right" aria-label="Account and bag actions">
                 <a href="#collections" className="hidden md:inline-block" onClick={(e) => handleClick(e, 'collections')}>COLLECTIONS</a>
                 <a href="#all-products" className="hidden md:inline-block" onClick={(e) => handleClick(e, 'all-products')}>ALL PRODUCTS</a>
-                {(onOpenWishlist || onOpenProfile || onOpenCart) && (
+                {(onOpenSearch || onOpenWishlist || onOpenProfile || onOpenCart) && (
                   <HeaderActionIcons
                     cartCount={cartCount}
                     wishlistCount={wishlistCount}
+                    onOpenSearch={onOpenSearch}
                     onOpenWishlist={onOpenWishlist}
                     onOpenProfile={onOpenProfile}
                     onOpenCart={onOpenCart}
@@ -266,7 +285,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Slide-Out Drawer Navigation */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-[70] md:hidden">
           {/* Backdrop overlay */}
           <div
             className="fixed inset-0 bg-[#0A1535]/80 backdrop-blur-xs transition-opacity"
@@ -276,7 +295,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Drawer Panel */}
           <aside
-            className="fixed top-0 left-0 bottom-0 w-[285px] max-w-[85vw] bg-[#0A1535] text-[#FDFBF7] z-50 border-r border-[#C9A34A]/30 p-5 flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-300"
+            className="fixed top-0 left-0 bottom-0 w-[285px] max-w-[85vw] bg-[#0A1535] text-[#FDFBF7] z-[70] border-r border-[#C9A34A]/30 p-5 flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-300"
             aria-label="Mobile Navigation Menu"
           >
             {/* Top Bar with Logo & Close Button */}

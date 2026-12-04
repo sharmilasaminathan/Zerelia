@@ -25,7 +25,7 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <div onClick={onClose} className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" />
 
       <div className="relative bg-[#FCFAF6] text-[#0A1535] rounded-sm max-w-lg w-full overflow-hidden shadow-2xl border border-[#C9A34A]/40 z-10 flex flex-col">

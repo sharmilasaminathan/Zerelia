@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Heart, ShoppingBag, ShieldCheck, Clock, Scissors, Award, Check, Share2 } from 'lucide-react';
 import { SareeProduct, CurrencyCode } from '../../types';
 import { formatPrice } from '../../data/sareesData';
+import { isB2G1Eligible } from '../../utils/cartPricing';
 
 interface QuickViewModalProps {
   saree: SareeProduct | null;
@@ -24,6 +25,11 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [addedSuccess, setAddedSuccess] = useState(false);
 
+  useEffect(() => {
+    setSelectedImage(null);
+    setAddedSuccess(false);
+  }, [saree?.id]);
+
   if (!saree) return null;
 
   const activeImage = selectedImage || saree.image;
@@ -44,7 +50,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div onClick={onClose} className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" />
 
@@ -72,7 +78,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
             {/* Silk Mark Seal Badge */}
             <div className="absolute top-3 left-3 bg-[#0A1535]/90 backdrop-blur-sm text-[#C9A34A] border border-[#C9A34A]/40 text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded">
-              Silk Mark India
+              {isB2G1Eligible(saree) ? 'BUY 2 GET 1 FREE' : 'Silk Mark India'}
             </div>
           </div>
 

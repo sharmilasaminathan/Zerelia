@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Heart, ShoppingBag, Trash2 } from 'lucide-react';
 import { SareeProduct, CurrencyCode } from '../../types';
 import { formatPrice } from '../../data/sareesData';
+import { isB2G1Eligible } from '../../utils/cartPricing';
 
 interface WishlistDrawerProps {
   isOpen: boolean;
@@ -103,6 +104,11 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                       <span className="text-[10px] text-[#C9A34A] block uppercase tracking-wider">
                         {saree.category}
                       </span>
+                      {isB2G1Eligible(saree) && (
+                        <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded bg-[#0A1535] text-[#E2C98A] font-bold uppercase tracking-wider">
+                          BUY 2 GET 1 FREE
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -132,7 +138,10 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
             <div className="p-4 pb-7 sm:pb-4 bg-white border-t border-[#C9A34A]/20">
               <button
                 onClick={() => {
-                  wishlistedSarees.forEach((s) => onAddToCart(s));
+                  wishlistedSarees.forEach((s) => {
+                    onAddToCart(s);
+                    onRemoveFromWishlist(s);
+                  });
                   onClose();
                 }}
                 className="w-full py-3 bg-[#C9A34A] hover:bg-[#E2C98A] text-[#0A1535] font-bold text-xs tracking-widest uppercase rounded shadow transition-colors cursor-pointer"

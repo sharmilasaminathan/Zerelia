@@ -510,7 +510,7 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
 
       {/* 5. Slide-Out Filter Drawer (Opens from Right) */}
       {isFilterDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div className="fixed inset-0 z-[70] overflow-hidden">
           {/* Backdrop */}
           <div
             onClick={() => setIsFilterDrawerOpen(false)}

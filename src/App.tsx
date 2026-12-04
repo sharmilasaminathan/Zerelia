@@ -157,13 +157,7 @@ export default function App() {
         }
       }
     }
-    return [
-      {
-        saree: SAREES_DATA[0], // Rajghat Imperial Kanjeevaram
-        quantity: 1,
-        customFallPico: true,
-      }
-    ];
+    return [];
   });
 
   useEffect(() => {
@@ -187,7 +181,7 @@ export default function App() {
         } catch (e) { }
       }
     }
-    return [SAREES_DATA[1]?.id || 'saree-2'];
+    return [];
   });
 
   useEffect(() => {
@@ -205,12 +199,20 @@ export default function App() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   // Toast Notification State
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    actionLabel?: string;
+    actionTarget?: 'cart' | 'wishlist';
+  } | null>(null);
 
-  const showToast = (message: string) => {
-    setToastMessage(message);
+  const showToast = (
+    message: string,
+    actionLabel?: string,
+    actionTarget?: 'cart' | 'wishlist'
+  ) => {
+    setToast({ message, actionLabel, actionTarget });
     setTimeout(() => {
-      setToastMessage(null);
+      setToast((prev) => (prev?.message === message ? null : prev));
     }, 3000);
   };
 
@@ -238,7 +240,7 @@ export default function App() {
         }
       ];
     });
-    showToast(`Added “${saree.name}” to your royal shopping bag.`);
+    showToast(`Added “${saree.name}” to your royal shopping bag.`, 'View Cart', 'cart');
   };
 
   const handleUpdateQuantity = (sareeId: string, delta: number) => {
@@ -270,7 +272,7 @@ export default function App() {
         showToast(`Removed “${saree.name}” from saved heirlooms.`);
         return prev.filter((id) => id !== saree.id);
       } else {
-        showToast(`Saved “${saree.name}” to your trousseau wishlist.`);
+        showToast(`Saved “${saree.name}” to your trousseau wishlist.`, 'View Wishlist', 'wishlist');
         return [...prev, saree.id];
       }
     });
@@ -363,6 +365,7 @@ export default function App() {
         onNavigate={handleNavigateSection}
         cartCount={cartCount}
         wishlistCount={wishlistIds.length}
+        onOpenSearch={() => setIsSearchOpen(true)}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenProfile={() => setIsProfileOpen(true)}
@@ -644,7 +647,11 @@ export default function App() {
         onClose={() => setIsSearchOpen(false)}
         sarees={sarees}
         currentCurrency={currentCurrency}
-        onQuickView={(saree) => setQuickViewSaree(saree)}
+        onQuickView={(saree) => {
+          setSelectedSaree(saree);
+          setCurrentPage('product-detail');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onAddToCart={(saree) => handleAddToCart(saree)}
       />
 
@@ -661,8 +668,8 @@ export default function App() {
         onOpenConcierge={() => setIsConciergeOpen(true)}
       />
 
-      {/* Subtle Toast Feedback Notification with View Cart Action */}
-      {toastMessage && (
+      {/* Subtle Toast Feedback Notification with Contextual Action */}
+      {toast && (
         <aside
           aria-label="Notifications"
           className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 bg-[#0A1535] text-[#F8F5EF] border border-[#C9A34A] px-5 py-3.5 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5 duration-300 rounded-xl"
@@ -671,19 +678,26 @@ export default function App() {
             <Check className="w-3 h-3 stroke-[3]" />
           </div>
           <span className="text-xs font-light tracking-wide">
-            {toastMessage}
+            {toast.message}
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              setToastMessage(null);
-              setCurrentPage('cart');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="ml-2 text-xs font-bold text-[#C9A34A] hover:underline uppercase tracking-wider cursor-pointer"
-          >
-            View Cart
-          </button>
+          {toast.actionLabel && (
+            <button
+              type="button"
+              onClick={() => {
+                const target = toast.actionTarget;
+                setToast(null);
+                if (target === 'wishlist') {
+                  setIsWishlistOpen(true);
+                } else {
+                  setCurrentPage('cart');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className="ml-2 text-xs font-bold text-[#C9A34A] hover:underline uppercase tracking-wider cursor-pointer shrink-0"
+            >
+              {toast.actionLabel}
+            </button>
+          )}
         </aside>
       )}
 

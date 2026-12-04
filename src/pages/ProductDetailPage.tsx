@@ -108,9 +108,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setTimeout(() => setIsAddedSuccess(false), 2000);
   };
 
-  const relatedSarees = allSarees
-    .filter((s) => s.id !== saree.id)
-    .slice(0, 4);
+  const relatedSarees = React.useMemo(() => {
+    const sameCategory = allSarees.filter(
+      (s) => s.id !== saree.id && s.category === saree.category
+    );
+    if (sameCategory.length >= 4) return sameCategory.slice(0, 4);
+    const others = allSarees.filter(
+      (s) => s.id !== saree.id && s.category !== saree.category
+    );
+    return [...sameCategory, ...others].slice(0, 4);
+  }, [allSarees, saree.id, saree.category]);
 
 
   return (
@@ -573,6 +580,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     className="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-104"
                     loading="lazy"
                   />
+                  {isB2G1Eligible(item) && (
+                    <div className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#0A1535]/95 text-[#E2C98A] border border-[#C9A34A]/60 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
+                      BUY 2 GET 1 FREE
+                    </div>
+                  )}
                 </div>
 
                 <div className="pt-3 pb-3 px-3 text-left">
@@ -586,7 +598,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <span className="font-sans text-sm sm:text-base font-bold text-[#0A1535] shrink-0">
                       {formatPrice(item.priceINR, currentCurrency)}
                     </span>
-                    {item.originalPriceINR && item.originalPriceINR > item.priceINR && (
+                    {item.originalPriceINR && item.originalPriceINR > item.priceINR ? (
                       <>
                         <span className="font-sans text-[11px] sm:text-xs text-[#0A1535]/40 line-through shrink-0">
                           {formatPrice(item.originalPriceINR, currentCurrency)}
@@ -595,7 +607,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           ({item.discountPercentage || 5}% OFF)
                         </span>
                       </>
-                    )}
+                    ) : isB2G1Eligible(item) ? (
+                      <span className="font-sans text-[10px] sm:text-[11px] font-bold text-[#9A7422] bg-[#C9A34A]/12 px-1.5 py-0.5 rounded shrink-0">
+                        3 for ₹1,200
+                      </span>
+                    ) : null}
                   </div>
                 </div>
               </article>
@@ -642,7 +658,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <button
             type="button"
             onClick={() => {
-              onAddToCart(saree);
+              for (let i = 0; i < quantity; i++) {
+                onAddToCart(saree);
+              }
               if (onBuyNow) onBuyNow(saree);
             }}
             className="px-4 py-2.5 rounded-lg bg-[#C9A34A] text-[#0A1535] font-bold text-xs uppercase tracking-wider hover:bg-[#D4AF37] transition-all shadow-md cursor-pointer flex items-center gap-1.5"

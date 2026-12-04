@@ -49,7 +49,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 px-4">
+    <div className="fixed inset-0 z-[70] flex items-start justify-center pt-16 sm:pt-20 px-4">
       {/* Backdrop */}
       <div onClick={onClose} className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" />
 
