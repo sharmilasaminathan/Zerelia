@@ -211,12 +211,31 @@ export const AccountPage: React.FC<AccountPageProps> = ({
           </span>
         </div>
 
-        <div className="text-xs text-[#0A1535]/80 space-y-1">
+        <div className="space-y-2.5">
           {Array.isArray(order.items) &&
             order.items.map((it: any, i: number) => (
-              <p key={i} className="truncate">
-                • {it.saree?.name || 'Saree'} × {it.quantity || 1}
-              </p>
+              <div key={i} className="flex items-center gap-3 p-2 rounded-xl bg-[#FDFBF7] border border-[#0A1535]/8">
+                {it.saree?.image && (
+                  <img
+                    src={it.saree.image}
+                    alt={it.saree?.name || 'Saree'}
+                    className="w-12 h-14 rounded-lg object-cover border border-[#0A1535]/10 shrink-0"
+                  />
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-serif font-bold text-[#0A1535] truncate">
+                    {it.saree?.name || 'Saree'}
+                  </p>
+                  <p className="text-[11px] text-[#0A1535]/60 truncate">
+                    {it.saree?.category ? `${it.saree.category} · ` : ''}Qty: {it.quantity || 1}
+                  </p>
+                </div>
+                {it.saree?.priceINR && (
+                  <p className="text-xs font-bold text-[#0A1535] shrink-0">
+                    ₹{(Number(it.saree.priceINR) * Number(it.quantity || 1)).toLocaleString('en-IN')}
+                  </p>
+                )}
+              </div>
             ))}
         </div>
 
