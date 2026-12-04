@@ -204,7 +204,7 @@ export const HeritageCraftSection: React.FC<HeritageCraftSectionProps> = ({
     'M 56.1,5.3 L 62.7,5.3 L 69.3,5.3 L 75.9,5.3 L 82.5,5.3 L 89.1,5.3 L 95.7,5.3 L 102.4,5.3 L 109.0,5.3 L 115.6,5.3 L 122.2,5.3 L 128.8,5.3 L 135.4,5.3 L 142.0,5.3 L 148.7,7.2 L 155.3,9.1 L 161.9,12.9 L 167.5,17.6 L 173.2,23.3 L 178.9,26.2 L 182.7,31.0 L 187.4,37.6 L 193.1,36.7 L 194.0,41.4 L 194.0,48.1 L 194.0,54.7 L 194.0,61.4 L 194.0,68.0 L 194.0,74.7 L 194.0,81.3 L 194.0,88.0 L 194.0,94.7 L 194.0,145.3 L 194.0,152.0 L 194.0,158.6 L 194.0,165.3 L 194.0,171.9 L 194.0,178.6 L 191.2,179.5 L 184.6,183.3 L 181.7,190.0 L 176.1,191.9 L 170.4,197.6 L 164.7,203.3 L 158.1,207.1 L 151.5,210.0 L 144.9,211.9 L 138.3,213.8 L 131.6,214.7 L 125.0,214.7 L 118.4,214.7 L 111.8,214.7 L 105.2,213.8 L 98.6,212.8 L 92.0,214.7 L 85.4,214.7 L 78.7,214.7 L 72.1,214.7 L 65.5,213.8 L 58.9,212.8 L 52.3,210.9 L 45.7,209.0 L 39.1,205.2 L 32.5,201.4 L 26.8,194.8 L 21.1,191.9 L 17.3,187.1 L 12.6,180.5 L 6.9,181.4 L 6.0,175.7 L 6.0,169.1 L 6.0,162.4 L 6.0,155.8 L 6.0,149.1 L 6.0,98.5 L 6.0,91.8 L 6.0,85.1 L 6.0,78.5 L 6.0,71.8 L 6.0,65.2 L 6.0,58.5 L 6.0,51.9 L 6.0,45.2 L 6.0,38.6 L 8.8,38.6 L 15.4,34.8 L 18.3,28.1 L 23.9,26.2 L 28.7,20.5 L 34.3,15.7 L 41.0,11.0 L 47.6,8.1 L 54.2,6.2 Z';
 
   return (
-    <section className="bg-[#F8F5EE] text-[#0A1535] relative overflow-hidden select-none border-y border-[#0A1535]/15">
+    <section id="shop-by-craft" className="bg-[#F8F5EE] text-[#0A1535] relative overflow-hidden select-none border-y border-[#0A1535]/15">
       
       {/* Traditional Saree Lace Border Band - TOP (Exact Match to Reference Screenshot in Navy Theme) */}
       <div className="w-full h-7 overflow-hidden select-none pointer-events-none opacity-80">

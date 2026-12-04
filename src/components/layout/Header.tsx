@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, MessageCircle, Sparkles, ChevronRight, Heart, User, ShoppingBag, Truck, Search } from 'lucide-react';
+import { Menu, X, MessageCircle, Sparkles, ChevronRight, ChevronDown, Heart, User, ShoppingBag, Truck, Search } from 'lucide-react';
 import { ZERELIA_LOGO_BASE64 } from '../../assets/zereliaLogo';
+import { DEFAULT_CATEGORIES } from '../../lib/supabase';
 
 const ANNOUNCEMENTS = [
   '✦ Silk sarees, hand-picked from master weavers ✦',
@@ -11,6 +12,7 @@ const ANNOUNCEMENTS = [
 
 interface HeaderProps {
   onNavigate?: (id: string) => void;
+  onSelectCategory?: (category: string) => void;
   cartCount?: number;
   wishlistCount?: number;
   onOpenSearch?: () => void;
@@ -159,6 +161,7 @@ const HeaderActionIcons: React.FC<ActionButtonsProps> = ({
 
 export const Header: React.FC<HeaderProps> = ({
   onNavigate,
+  onSelectCategory,
   cartCount = 0,
   wishlistCount = 0,
   onOpenSearch,
@@ -168,6 +171,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [announceIndex, setAnnounceIndex] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -343,17 +347,58 @@ export const Header: React.FC<HeaderProps> = ({
 
               {/* Menu Navigation Links */}
               <nav className="mt-4 flex flex-col space-y-1" aria-label="Mobile Menu Links">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.id}
-                    href={`#${link.id}`}
-                    onClick={(e) => handleClick(e, link.id)}
-                    className="flex items-center justify-between py-3 px-3 rounded-lg text-xs font-semibold tracking-[0.16em] uppercase text-[#FDFBF7]/90 hover:text-[#C9A34A] hover:bg-[#C9A34A]/10 border-b border-[#C9A34A]/10 transition-colors"
-                  >
-                    <span>{link.label}</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#C9A34A]/60" />
-                  </a>
-                ))}
+                {navLinks.map((link) =>
+                  link.id === 'categories' ? (
+                    <div key={link.id} className="border-b border-[#C9A34A]/10">
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileCategoriesOpen((prev) => !prev)}
+                        className="w-full flex items-center justify-between py-3 px-3 rounded-lg text-xs font-semibold tracking-[0.16em] uppercase text-[#FDFBF7]/90 hover:text-[#C9A34A] hover:bg-[#C9A34A]/10 transition-colors cursor-pointer"
+                      >
+                        <span>{link.label}</span>
+                        {isMobileCategoriesOpen ? (
+                          <ChevronDown className="w-3.5 h-3.5 text-[#C9A34A]" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5 text-[#C9A34A]/60" />
+                        )}
+                      </button>
+
+                      {isMobileCategoriesOpen && (
+                        <div className="pl-4 pr-2 pb-2 space-y-1 max-h-56 overflow-y-auto">
+                          {DEFAULT_CATEGORIES.map((cat) => (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => {
+                                setIsMobileCategoriesOpen(false);
+                                setIsMobileMenuOpen(false);
+                                if (onSelectCategory) {
+                                  onSelectCategory(cat.name);
+                                } else {
+                                  onNavigate?.('categories');
+                                }
+                              }}
+                              className="w-full text-left py-2 px-2.5 rounded text-[11px] text-[#FDFBF7]/80 hover:text-[#C9A34A] hover:bg-[#C9A34A]/10 transition-colors flex items-center justify-between cursor-pointer"
+                            >
+                              <span className="truncate">{cat.name}</span>
+                              <ChevronRight className="w-3 h-3 text-[#C9A34A]/50 shrink-0" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <a
+                      key={link.id}
+                      href={`#${link.id}`}
+                      onClick={(e) => handleClick(e, link.id)}
+                      className="flex items-center justify-between py-3 px-3 rounded-lg text-xs font-semibold tracking-[0.16em] uppercase text-[#FDFBF7]/90 hover:text-[#C9A34A] hover:bg-[#C9A34A]/10 border-b border-[#C9A34A]/10 transition-colors"
+                    >
+                      <span>{link.label}</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-[#C9A34A]/60" />
+                    </a>
+                  )
+                )}
 
                 {/* Track Order / My Orders prominent mobile menu item */}
                 {onOpenProfile && (

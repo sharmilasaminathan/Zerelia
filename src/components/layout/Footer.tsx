@@ -4,9 +4,10 @@ import { ZERELIA_LOGO_BASE64 } from '../../assets/zereliaLogo';
 
 interface FooterProps {
   onNavigate?: (id: string) => void;
+  onOpenInfo?: (type: 'about' | 'shipping') => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInfo }) => {
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     if (onNavigate) {
@@ -67,12 +68,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </li>
                 <li>
                   <a href="#daily-update" onClick={(e) => handleClick(e, 'daily-update')} className="hover:text-[#C9A34A] transition-colors">
-                    Daily Drops
+                    Daily Updates
                   </a>
                 </li>
                 <li>
-                  <a href="#showcase-circles" onClick={(e) => handleClick(e, 'showcase-circles')} className="hover:text-[#C9A34A] transition-colors">
-                    Shop by Category
+                  <a href="#shop-by-craft" onClick={(e) => handleClick(e, 'shop-by-craft')} className="hover:text-[#C9A34A] transition-colors">
+                    Categories
                   </a>
                 </li>
                 <li>
@@ -80,57 +81,68 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     Best Sellers
                   </a>
                 </li>
-                <li>
-                  <a href="#artisan-spotlight" onClick={(e) => handleClick(e, 'artisan-spotlight')} className="hover:text-[#C9A34A] transition-colors">
-                    Heritage Craft
-                  </a>
-                </li>
               </ul>
             </div>
 
-            {/* Column 2: Customer Support */}
+            {/* Column 2: Information */}
             <div>
-              <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-3.5 flex items-center gap-1.5">
-                <span>Customer Support</span>
+              <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-3.5">
+                <span>Information</span>
               </h4>
               <ul className="space-y-2.5 text-xs text-[#D9D4C8]/90 font-light">
                 <li>
-                  <a href="https://wa.me/917904757469" target="_blank" rel="noopener noreferrer" className="hover:text-[#C9A34A] transition-colors">
-                    Order on WhatsApp
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => onOpenInfo?.('about')}
+                    className="hover:text-[#C9A34A] transition-colors cursor-pointer text-left"
+                  >
+                    About Us
+                  </button>
                 </li>
                 <li>
-                  <a href="mailto:support@zerelia.shop" className="hover:text-[#C9A34A] transition-colors">
-                    Email Support
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.instagram.com/zereliafashionofficial/" target="_blank" rel="noopener noreferrer" className="hover:text-[#C9A34A] transition-colors">
-                    Instagram Updates
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => onOpenInfo?.('shipping')}
+                    className="hover:text-[#C9A34A] transition-colors cursor-pointer text-left"
+                  >
+                    Shipping Policy
+                  </button>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Column 3: About Us & Shipping Policy (3 cols on desktop) */}
-          <div className="lg:col-span-3 space-y-5">
-            <div>
-              <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-2">
-                About Us
-              </h4>
-              <p className="text-xs text-[#D9D4C8]/90 font-light leading-relaxed">
-                We have just begun our journey with a vision to build Zerelia into a trusted luxury saree brand. Born online to help shoppers tired of overpaying for low-quality sarees during festive seasons, we deliver honest pricing and hand-picked quality.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-2">
-                Shipping Policy
-              </h4>
-              <p className="text-xs text-[#D9D4C8]/90 font-light leading-relaxed">
-                Complimentary insured pan-India shipping on every order. After UPI verification, each saree is quality-checked and dispatched via trusted couriers with live AWB tracking in Order History &amp; WhatsApp updates.
-              </p>
+          {/* Column 3: Connect With Us (Icons for WhatsApp, Email & Instagram) */}
+          <div className="lg:col-span-3">
+            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#C9A34A] font-semibold mb-3.5">
+              Connect With Us
+            </h4>
+            <div className="space-y-2.5 text-xs">
+              <a
+                href="https://wa.me/917904757469"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all"
+              >
+                <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                <span>WhatsApp (+91 79047 57469)</span>
+              </a>
+              <a
+                href="mailto:support@zerelia.shop"
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all"
+              >
+                <Mail className="w-4 h-4 text-[#C9A34A] shrink-0" />
+                <span>support@zerelia.shop</span>
+              </a>
+              <a
+                href="https://www.instagram.com/zereliafashionofficial/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-[#0A1535] border border-[#C9A34A]/25 hover:border-[#C9A34A] text-[#FDFBF7] hover:text-[#C9A34A] transition-all"
+              >
+                <Instagram className="w-4 h-4 text-[#E2C98A] shrink-0" />
+                <span>@zereliafashionofficial</span>
+              </a>
             </div>
           </div>
 

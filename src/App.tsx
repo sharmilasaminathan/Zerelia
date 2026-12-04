@@ -29,6 +29,7 @@ import { QuickViewModal } from './components/modals/QuickViewModal';
 import { SearchModal } from './components/modals/SearchModal';
 import { ConciergeModal } from './components/modals/ConciergeModal';
 import { ProfileModal } from './components/modals/ProfileModal';
+import { InfoModal } from './components/modals/InfoModal';
 import { Check, MessageCircle, Home, Sparkles, Heart, ShoppingBag, User } from 'lucide-react';
 
 export default function App() {
@@ -251,6 +252,7 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isConciergeOpen, setIsConciergeOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [infoModalType, setInfoModalType] = useState<'about' | 'shipping' | null>(null);
 
   // Toast Notification State
   const [toast, setToast] = useState<{
@@ -368,12 +370,12 @@ export default function App() {
       if (currentPage !== 'home') {
         setCurrentPage('home');
         setTimeout(() => {
-          const el = document.getElementById('showcase-circles');
+          const el = document.getElementById('shop-by-craft');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
         }, 180);
       } else {
         setTimeout(() => {
-          const el = document.getElementById('showcase-circles');
+          const el = document.getElementById('shop-by-craft');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
         }, 80);
       }
@@ -419,6 +421,11 @@ export default function App() {
       {/* Existing Header EXACTLY unchanged from uploaded project */}
       <Header
         onNavigate={handleNavigateSection}
+        onSelectCategory={(cat) => {
+          setSelectedCategory(cat);
+          setCurrentPage('products');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         cartCount={cartCount}
         wishlistCount={wishlistIds.length}
         onOpenSearch={() => setIsSearchOpen(true)}
@@ -656,6 +663,7 @@ export default function App() {
       {/* Existing Footer EXACTLY unchanged from uploaded project */}
       <Footer
         onNavigate={handleNavigateSection}
+        onOpenInfo={(type) => setInfoModalType(type)}
       />
 
       {/* Fully Functional Drawers & Modals */}
@@ -722,6 +730,11 @@ export default function App() {
         wishlistCount={wishlistIds.length}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenConcierge={() => setIsConciergeOpen(true)}
+      />
+
+      <InfoModal
+        type={infoModalType}
+        onClose={() => setInfoModalType(null)}
       />
 
       {/* Subtle Toast Feedback Notification with Contextual Action */}
