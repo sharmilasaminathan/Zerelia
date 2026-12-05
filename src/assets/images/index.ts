@@ -1,10 +1,10 @@
 import artisanHandloomWeaverImg from './artisan_handloom_weaver_1794404053157.webp';
-import banarasiBridalSareeImg from './banarasi_bridal_saree_1794404053170.webp';
-import chanderiOrganzaSareeImg from './chanderi_organza_saree_1794404053538.webp';
-import kanjeevaramSilkSareeImg from './kanjeevaram_silk_saree_1794404051293.webp';
-import luxurySareeHeroBannerImg from './luxury_saree_hero_banner_1794404051258.webp';
 import champagneGoldHeroBannerImg from './banner/Champagne Gold Saree Elegance.webp';
 import banner2Img from './banner/banner-2.webp';
+const banarasiBridalSareeImg = banner2Img;
+const chanderiOrganzaSareeImg = champagneGoldHeroBannerImg;
+const kanjeevaramSilkSareeImg = banner2Img;
+const luxurySareeHeroBannerImg = champagneGoldHeroBannerImg;
 import artisanZardoziCraftsmanshipImg from './artisan_zardozi_craftsmanship.webp';
 
 // Authentic Product Catalog Images from D:\project\zarelia\src\assets\images\products
