@@ -37,45 +37,13 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
     }
   };
 
-  const processVoiceQuery = (spoken: string, lang: 'en-IN' | 'ta-IN') => {
+  const processVoiceQuery = async (spoken: string, lang: 'en-IN' | 'ta-IN') => {
     const q = spoken.toLowerCase();
     const isTamil = lang === 'ta-IN' || /[\u0B80-\u0BFF]/.test(spoken);
     const replyLang: 'en-IN' | 'ta-IN' = isTamil ? 'ta-IN' : 'en-IN';
 
-    // Handle common store questions
-    if (q.includes('ship') || q.includes('deliver') || q.includes('டெலிவரி') || q.includes('ஷிப்பிங்')) {
-      const msg = isTamil
-        ? 'ஜெரிலியாவில் இந்தியா முழுவதும் இலவச டெலிவரி உள்ளது. 4 முதல் 6 நாட்களில் உங்கள் வீட்டிற்கு வரும்.'
-        : 'Zerelia offers free insured pan-India shipping on all sarees, delivered within 4 to 6 business days.';
-      setMatchedSarees([]);
-      setAiReply(msg);
-      speakText(msg, replyLang);
-      return;
-    }
-
-    if (q.includes('offer') || q.includes('free') || q.includes('buy 2') || q.includes('ஆஃபர்')) {
-      const msg = isTamil
-        ? 'சில்க் காட்டன் புடவைகளில் Buy 2 Get 1 Free ஆஃபர் உள்ளது! 2 வாங்கினால் 1 இலவசம்.'
-        : 'We have a special Buy 2 Get 1 Free offer on all Silk Cotton sarees! Add 3 Silk Cotton sarees to your bag to get 1 free.';
-      setMatchedSarees(SAREES_DATA.filter((s) => s.category.toLowerCase().includes('silk cotton')).slice(0, 4));
-      setAiReply(msg);
-      speakText(msg, replyLang);
-      return;
-    }
-
-    if (q.includes('contact') || q.includes('whatsapp') || q.includes('phone') || q.includes('number') || q.includes('நம்பர்')) {
-      const msg = isTamil
-        ? 'எங்கள் வாட்ஸ்அப் எண் +91 79047 57469, மற்றும் support@zerelia.shop மின்னஞ்சலில் தொடர்பு கொள்ளலாம்.'
-        : 'You can reach Zerelia on WhatsApp at +91 79047 57469 or email us at support@zerelia.shop.';
-      setMatchedSarees([]);
-      setAiReply(msg);
-      speakText(msg, replyLang);
-      return;
-    }
-
     const priceMatch = q.match(/(\d{3,5})/);
     const maxPrice = priceMatch ? Number(priceMatch[1]) : null;
-
     const matches = SAREES_DATA.filter((s) => {
       const text = `${s.name} ${s.category} ${s.fabric} ${s.color} ${s.description}`.toLowerCase();
       const words = q.split(/\s+/).filter((w) => w.length > 2 && !['under', 'below', 'saree', 'sarees', 'show', 'want', 'for', 'with'].includes(w));
@@ -83,16 +51,57 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
       const priceOk = !maxPrice || s.priceINR <= maxPrice;
       return wordMatch && priceOk;
     }).slice(0, 4);
-
     setMatchedSarees(matches);
+
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    if (apiKey) {
+      try {
+        setAiReply(isTamil ? 'சிந்திக்கிறேன்...' : 'Thinking...');
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    {
+                      text: `You are Zerelia (ZERÈLIA) AI Voice Stylist for an Indian luxury handloom saree brand (zerelia.shop).
+Brand facts:
+- Pure pattu & handloom sarees are crafted by master weavers in Elampillai, Salem & Kanchipuram clusters in Tamil Nadu using pure mulberry silk yarn & tested zari.
+- Collections: Gubbera / Kubera Pattu, Kanjeevaram Silk, Silk Cotton (Buy 2 Get 1 Free offer), Kalyani Cotton, Linen Cotton.
+- Free insured pan-India shipping (4-6 business days). Support: WhatsApp +91 79047 57469, email support@zerelia.shop.
+- Rule: Reply in 2-3 short, warm sentences suitable for voice speech. ALWAYS reply in the EXACT language the customer used (if Tamil, reply in Tamil script; if English, reply in English; etc.).
+Customer asked (${isTamil ? 'Tamil' : 'English'}): "${spoken}"`,
+                    },
+                  ],
+                },
+              ],
+            }),
+          }
+        );
+        const data = await res.json();
+        const geminiText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (geminiText) {
+          setAiReply(geminiText);
+          speakText(geminiText, replyLang);
+          return;
+        }
+      } catch (err) {
+        console.warn('[AI Voice] Gemini fallback:', err);
+      }
+    }
+
+    // Fallback if API key is not configured
     const reply =
       matches.length > 0
         ? isTamil
           ? `உங்கள் தேவைக்கு ஏற்ற ${matches.length} ஜெரிலியா புடவைகள் உள்ளன. ஆரம்ப விலை ₹${Math.min(...matches.map((m) => m.priceINR)).toLocaleString('en-IN')}.`
           : `I found ${matches.length} curated Zerelia sarees for you, starting at ₹${Math.min(...matches.map((m) => m.priceINR)).toLocaleString('en-IN')}.`
         : isTamil
-        ? 'மன்னிக்கவும், இதற்கு சரியான புடவை கிடைக்கவில்லை. கல்யாணி காட்டன், சில்க் காட்டன், அல்லது குபேர பட்டு என்று கேட்டுப் பாருங்கள்.'
-        : 'I could not find an exact match. Try asking about Kalyani Cotton, Silk Cotton, Gubbera Pattu, or shipping.';
+        ? 'ஜெரிலியா புடவைகள் தமிழ்நாட்டின் இளம்பிள்ளை மற்றும் காஞ்சிபுரம் நெசவாளர்களால் தூய பட்டு நூல் மற்றும் ஜரிகை கொண்டு தயாரிக்கப்படுகின்றன.'
+        : 'Zerelia sarees are woven by master artisans in Elampillai and Kanchipuram using pure silk yarn and zari, with free pan-India delivery.';
     setAiReply(reply);
     speakText(reply, replyLang);
   };
