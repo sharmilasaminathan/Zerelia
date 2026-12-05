@@ -334,8 +334,17 @@ export default function App() {
     setCartItems([]);
   };
 
-  // Wishlist Handlers
+  // Wishlist Handlers (requires login)
   const handleToggleWishlist = (saree: SareeProduct) => {
+    const isLoggedIn = Boolean(
+      localStorage.getItem('zerelia_patron_email') || localStorage.getItem('zerelia_patron_phone')
+    );
+    if (!isLoggedIn) {
+      showToast('Please sign in to save sarees to your wishlist.');
+      setCurrentPage('account');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setWishlistIds((prev) => {
       if (prev.includes(saree.id)) {
         showToast(`Removed “${saree.name}” from saved heirlooms.`);
