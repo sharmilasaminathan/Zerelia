@@ -18,26 +18,61 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
   const [interest, setInterest] = useState('Bridal Trousseau Curation');
   const [submitted, setSubmitted] = useState(false);
   const [mode, setMode] = useState<'voice' | 'booking'>('voice');
+  const [voiceLang, setVoiceLang] = useState<'en-IN' | 'ta-IN'>('en-IN');
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [aiReply, setAiReply] = useState('Namaste! Tap the mic and tell me what saree you are looking for — e.g. "Kalyani cotton under 1000" or "Bridal pattu saree".');
+  const [aiReply, setAiReply] = useState('Namaste! Tap the mic and ask me anything — e.g. "Kalyani cotton under 1000", "Shipping free ya?", or switch to தமிழ்.');
   const [matchedSarees, setMatchedSarees] = useState<SareeProduct[]>([]);
   const recognitionRef = useRef<any>(null);
 
   if (!isOpen) return null;
 
-  const speakText = (text: string) => {
+  const speakText = (text: string, lang: 'en-IN' | 'ta-IN') => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-IN';
+      utter.lang = lang;
       utter.rate = 1;
       window.speechSynthesis.speak(utter);
     }
   };
 
-  const processVoiceQuery = (spoken: string) => {
+  const processVoiceQuery = (spoken: string, lang: 'en-IN' | 'ta-IN') => {
     const q = spoken.toLowerCase();
+    const isTamil = lang === 'ta-IN' || /[\u0B80-\u0BFF]/.test(spoken);
+    const replyLang: 'en-IN' | 'ta-IN' = isTamil ? 'ta-IN' : 'en-IN';
+
+    // Handle common store questions
+    if (q.includes('ship') || q.includes('deliver') || q.includes('டெலிவரி') || q.includes('ஷிப்பிங்')) {
+      const msg = isTamil
+        ? 'ஜெரிலியாவில் இந்தியா முழுவதும் இலவச டெலிவரி உள்ளது. 4 முதல் 6 நாட்களில் உங்கள் வீட்டிற்கு வரும்.'
+        : 'Zerelia offers free insured pan-India shipping on all sarees, delivered within 4 to 6 business days.';
+      setMatchedSarees([]);
+      setAiReply(msg);
+      speakText(msg, replyLang);
+      return;
+    }
+
+    if (q.includes('offer') || q.includes('free') || q.includes('buy 2') || q.includes('ஆஃபர்')) {
+      const msg = isTamil
+        ? 'சில்க் காட்டன் புடவைகளில் Buy 2 Get 1 Free ஆஃபர் உள்ளது! 2 வாங்கினால் 1 இலவசம்.'
+        : 'We have a special Buy 2 Get 1 Free offer on all Silk Cotton sarees! Add 3 Silk Cotton sarees to your bag to get 1 free.';
+      setMatchedSarees(SAREES_DATA.filter((s) => s.category.toLowerCase().includes('silk cotton')).slice(0, 4));
+      setAiReply(msg);
+      speakText(msg, replyLang);
+      return;
+    }
+
+    if (q.includes('contact') || q.includes('whatsapp') || q.includes('phone') || q.includes('number') || q.includes('நம்பர்')) {
+      const msg = isTamil
+        ? 'எங்கள் வாட்ஸ்அப் எண் +91 79047 57469, மற்றும் support@zerelia.shop மின்னஞ்சலில் தொடர்பு கொள்ளலாம்.'
+        : 'You can reach Zerelia on WhatsApp at +91 79047 57469 or email us at support@zerelia.shop.';
+      setMatchedSarees([]);
+      setAiReply(msg);
+      speakText(msg, replyLang);
+      return;
+    }
+
     const priceMatch = q.match(/(\d{3,5})/);
     const maxPrice = priceMatch ? Number(priceMatch[1]) : null;
 
@@ -52,10 +87,14 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
     setMatchedSarees(matches);
     const reply =
       matches.length > 0
-        ? `I found ${matches.length} curated Zerelia sarees for you, starting at ₹${Math.min(...matches.map((m) => m.priceINR)).toLocaleString('en-IN')}.`
-        : 'I could not find an exact match, but you can explore our full collection or try saying Kalyani Cotton, Silk Cotton, or Gubbera Pattu.';
+        ? isTamil
+          ? `உங்கள் தேவைக்கு ஏற்ற ${matches.length} ஜெரிலியா புடவைகள் உள்ளன. ஆரம்ப விலை ₹${Math.min(...matches.map((m) => m.priceINR)).toLocaleString('en-IN')}.`
+          : `I found ${matches.length} curated Zerelia sarees for you, starting at ₹${Math.min(...matches.map((m) => m.priceINR)).toLocaleString('en-IN')}.`
+        : isTamil
+        ? 'மன்னிக்கவும், இதற்கு சரியான புடவை கிடைக்கவில்லை. கல்யாணி காட்டன், சில்க் காட்டன், அல்லது குபேர பட்டு என்று கேட்டுப் பாருங்கள்.'
+        : 'I could not find an exact match. Try asking about Kalyani Cotton, Silk Cotton, Gubbera Pattu, or shipping.';
     setAiReply(reply);
-    speakText(reply);
+    speakText(reply, replyLang);
   };
 
   const toggleVoiceCall = () => {
@@ -70,13 +109,13 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
       return;
     }
     const rec = new SpeechRecognition();
-    rec.lang = 'en-IN';
+    rec.lang = voiceLang;
     rec.interimResults = false;
     rec.onstart = () => setIsListening(true);
     rec.onresult = (e: any) => {
       const text = e.results?.[0]?.[0]?.transcript || '';
       setTranscript(text);
-      processVoiceQuery(text);
+      processVoiceQuery(text, voiceLang);
     };
     rec.onerror = () => setIsListening(false);
     rec.onend = () => setIsListening(false);
@@ -140,6 +179,26 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
 
         {mode === 'voice' ? (
           <div className="p-6 max-h-[70vh] overflow-y-auto space-y-4 text-center">
+            <div className="inline-flex rounded-full bg-[#0A1535]/8 p-1 text-[11px] font-bold">
+              <button
+                type="button"
+                onClick={() => setVoiceLang('en-IN')}
+                className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                  voiceLang === 'en-IN' ? 'bg-[#0A1535] text-[#C9A34A]' : 'text-[#0A1535]/70'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setVoiceLang('ta-IN')}
+                className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                  voiceLang === 'ta-IN' ? 'bg-[#0A1535] text-[#C9A34A]' : 'text-[#0A1535]/70'
+                }`}
+              >
+                தமிழ்
+              </button>
+            </div>
             <button
               type="button"
               onClick={toggleVoiceCall}
