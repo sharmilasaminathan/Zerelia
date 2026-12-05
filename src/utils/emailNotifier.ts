@@ -22,7 +22,7 @@ export async function sendSupportEmail(
       }
     }
 
-    const res = await fetch('https://formsubmit.co/ajax/sriramjack045@gmail.com', {
+    const res = await fetch('https://formsubmit.co/ajax/sharmilasaminathan121@gmail.com', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
