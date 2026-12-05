@@ -6,8 +6,8 @@
 export async function sendSupportEmail(
   subject: string,
   fields: Record<string, string | number | undefined>,
-  customerEmail?: string,
-  autoResponseMessage?: string
+  _customerEmail?: string,
+  _autoResponseMessage?: string
 ): Promise<boolean> {
   try {
     const cleanPayload: Record<string, string> = {
@@ -15,13 +15,6 @@ export async function sendSupportEmail(
       _template: 'table',
       _captcha: 'false',
     };
-
-    if (customerEmail) {
-      cleanPayload.email = customerEmail;
-    }
-    if (autoResponseMessage) {
-      cleanPayload._autoresponse = autoResponseMessage;
-    }
 
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined && value !== null && String(value).trim() !== '') {
