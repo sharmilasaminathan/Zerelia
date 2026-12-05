@@ -30,7 +30,7 @@ import { SearchModal } from './components/modals/SearchModal';
 import { ConciergeModal } from './components/modals/ConciergeModal';
 import { AccountPage } from './pages/AccountPage';
 import { InfoModal } from './components/modals/InfoModal';
-import { Check, MessageCircle, Home, Sparkles, Heart, ShoppingBag, User } from 'lucide-react';
+import { Check, MessageCircle, Home, Sparkles, Heart, ShoppingBag, User, Phone } from 'lucide-react';
 
 export default function App() {
   // Global Currency State (defaults to INR as in ZERÈLIA)
@@ -765,6 +765,17 @@ export default function App() {
         type={infoModalType}
         onClose={() => setInfoModalType(null)}
       />
+
+      {/* Floating AI Voice Stylist Call Button */}
+      <button
+        type="button"
+        onClick={() => setIsConciergeOpen(true)}
+        className="fixed bottom-20 sm:bottom-6 left-4 sm:left-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-[#0A1535] hover:bg-[#132557] text-[#C9A34A] border border-[#C9A34A]/50 shadow-2xl transition-all hover:scale-105 cursor-pointer"
+        aria-label="Zerelia AI Voice Stylist"
+      >
+        <Phone className="w-4 h-4" />
+        <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline">AI Voice Stylist</span>
+      </button>
 
       {/* Subtle Toast Feedback Notification with Contextual Action */}
       {toast && (
