@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { X, Sparkles, CheckCircle2, Phone, Video, Calendar } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { X, Sparkles, CheckCircle2, Phone, Video, Calendar, Mic, MicOff, Volume2 } from 'lucide-react';
+import { SAREES_DATA, SareeProduct } from '../../data/sareesData';
 
 interface ConciergeModalProps {
   isOpen: boolean;
@@ -16,8 +17,72 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
   const [timeSlot, setTimeSlot] = useState('11:00 AM - 12:00 PM (IST)');
   const [interest, setInterest] = useState('Bridal Trousseau Curation');
   const [submitted, setSubmitted] = useState(false);
+  const [mode, setMode] = useState<'voice' | 'booking'>('voice');
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [aiReply, setAiReply] = useState('Namaste! Tap the mic and tell me what saree you are looking for — e.g. "Kalyani cotton under 1000" or "Bridal pattu saree".');
+  const [matchedSarees, setMatchedSarees] = useState<SareeProduct[]>([]);
+  const recognitionRef = useRef<any>(null);
 
   if (!isOpen) return null;
+
+  const speakText = (text: string) => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-IN';
+      utter.rate = 1;
+      window.speechSynthesis.speak(utter);
+    }
+  };
+
+  const processVoiceQuery = (spoken: string) => {
+    const q = spoken.toLowerCase();
+    const priceMatch = q.match(/(\d{3,5})/);
+    const maxPrice = priceMatch ? Number(priceMatch[1]) : null;
+
+    const matches = SAREES_DATA.filter((s) => {
+      const text = `${s.name} ${s.category} ${s.fabric} ${s.color} ${s.description}`.toLowerCase();
+      const words = q.split(/\s+/).filter((w) => w.length > 2 && !['under', 'below', 'saree', 'sarees', 'show', 'want', 'for', 'with'].includes(w));
+      const wordMatch = words.length === 0 || words.some((w) => text.includes(w));
+      const priceOk = !maxPrice || s.priceINR <= maxPrice;
+      return wordMatch && priceOk;
+    }).slice(0, 4);
+
+    setMatchedSarees(matches);
+    const reply =
+      matches.length > 0
+        ? `I found ${matches.length} curated Zerelia sarees for you, starting at ₹${Math.min(...matches.map((m) => m.priceINR)).toLocaleString('en-IN')}.`
+        : 'I could not find an exact match, but you can explore our full collection or try saying Kalyani Cotton, Silk Cotton, or Gubbera Pattu.';
+    setAiReply(reply);
+    speakText(reply);
+  };
+
+  const toggleVoiceCall = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setAiReply('Voice recognition is not supported in this browser. Please use Chrome or Edge.');
+      return;
+    }
+    const rec = new SpeechRecognition();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    rec.onstart = () => setIsListening(true);
+    rec.onresult = (e: any) => {
+      const text = e.results?.[0]?.[0]?.transcript || '';
+      setTranscript(text);
+      processVoiceQuery(text);
+    };
+    rec.onerror = () => setIsListening(false);
+    rec.onend = () => setIsListening(false);
+    recognitionRef.current = rec;
+    rec.start();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,11 +99,14 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#C9A34A]" />
             <h2 className="text-base font-serif font-bold uppercase tracking-wider text-[#F8F5ED]">
-              VIP Bridal Concierge
+              Zerelia AI Voice Stylist
             </h2>
           </div>
           <button
-            onClick={onClose}
+            onClick={() => {
+              if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+              onClose();
+            }}
             className="p-1 text-[#F8F5ED]/70 hover:text-[#C9A34A] transition-colors"
             aria-label="Close concierge"
           >
@@ -46,7 +114,73 @@ export const ConciergeModal: React.FC<ConciergeModalProps> = ({
           </button>
         </div>
 
-        {submitted ? (
+        {/* Mode Switcher */}
+        <div className="grid grid-cols-2 border-b border-[#0A1535]/10 bg-white text-xs font-bold uppercase tracking-wider">
+          <button
+            type="button"
+            onClick={() => setMode('voice')}
+            className={`py-2.5 flex items-center justify-center gap-1.5 cursor-pointer ${
+              mode === 'voice' ? 'bg-[#0A1535] text-[#C9A34A]' : 'text-[#0A1535]/60 hover:text-[#0A1535]'
+            }`}
+          >
+            <Phone className="w-3.5 h-3.5" />
+            <span>AI Voice Call</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('booking')}
+            className={`py-2.5 flex items-center justify-center gap-1.5 cursor-pointer ${
+              mode === 'booking' ? 'bg-[#0A1535] text-[#C9A34A]' : 'text-[#0A1535]/60 hover:text-[#0A1535]'
+            }`}
+          >
+            <Video className="w-3.5 h-3.5" />
+            <span>Book Video Call</span>
+          </button>
+        </div>
+
+        {mode === 'voice' ? (
+          <div className="p-6 max-h-[70vh] overflow-y-auto space-y-4 text-center">
+            <button
+              type="button"
+              onClick={toggleVoiceCall}
+              className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center shadow-lg transition-all cursor-pointer ${
+                isListening
+                  ? 'bg-rose-600 text-white animate-pulse ring-4 ring-rose-300'
+                  : 'bg-[#0A1535] text-[#C9A34A] hover:bg-[#132557]'
+              }`}
+            >
+              {isListening ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
+            </button>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0A1535]/60">
+              {isListening ? 'Listening... Speak now' : 'Tap Mic to Talk with Zerelia AI'}
+            </p>
+
+            {transcript && (
+              <div className="p-2.5 rounded-lg bg-white border border-[#0A1535]/10 text-xs text-left">
+                <span className="font-bold text-[#0A1535]">You:</span> {transcript}
+              </div>
+            )}
+
+            <div className="p-3 rounded-lg bg-[#0A1535]/5 border border-[#C9A34A]/30 text-xs text-left flex items-start gap-2">
+              <Volume2 className="w-4 h-4 text-[#C9A34A] shrink-0 mt-0.5" />
+              <span>{aiReply}</span>
+            </div>
+
+            {matchedSarees.length > 0 && (
+              <div className="grid grid-cols-2 gap-2.5 pt-2 text-left">
+                {matchedSarees.map((s) => (
+                  <div key={s.id} className="p-2 rounded-lg bg-white border border-[#0A1535]/10 flex gap-2 items-center">
+                    <img src={s.image} alt={s.name} className="w-10 h-12 rounded object-cover shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-[#0A1535] truncate">{s.name}</p>
+                      <p className="text-[10px] text-[#C9A34A] font-bold">₹{s.priceINR.toLocaleString('en-IN')}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : submitted ? (
           <div className="p-8 text-center bg-[#FCFAF6]">
             <div className="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8 text-emerald-700" />
