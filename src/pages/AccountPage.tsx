@@ -22,6 +22,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import {
+  supabase,
   logPatronLoginToSupabase,
   fetchPatronOrders,
   fetchOrderByOrderNumberOrPhone,
@@ -94,6 +95,35 @@ export const AccountPage: React.FC<AccountPageProps> = ({
   useEffect(() => {
     loadOrders();
   }, [loadOrders]);
+
+  // Supabase Realtime: live-update order status without page refresh
+  useEffect(() => {
+    const channel = supabase
+      .channel('patron-orders-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'orders' },
+        (payload) => {
+          const updated = payload.new as SupabaseOrder;
+          if (!updated) return;
+          setPatronOrders((prev) =>
+            prev.map((o) =>
+              o.id === updated.id || o.order_number === updated.order_number ? { ...o, ...updated } : o
+            )
+          );
+          setSelectedOrderDetail((prev) =>
+            prev && (prev.id === updated.id || prev.order_number === updated.order_number)
+              ? { ...prev, ...updated }
+              : prev
+          );
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const handleCopyAwb = (awb: string) => {
     navigator.clipboard.writeText(awb);
