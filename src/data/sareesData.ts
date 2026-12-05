@@ -4,7 +4,6 @@ import {
   chanderiOrganzaSareeImg,
   kanjeevaramSilkSareeImg,
   luxurySareeHeroBannerImg,
-  editorialEmeraldSareeImg,
   editorialIvoryTissueImg,
   editorialMidnightBanarasiImg,
   gubbaraSilkFancyImg,

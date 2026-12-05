@@ -5,13 +5,9 @@ import kanjeevaramSilkSareeImg from './kanjeevaram_silk_saree_1794404051293.webp
 import luxurySareeHeroBannerImg from './luxury_saree_hero_banner_1794404051258.webp';
 import champagneGoldHeroBannerImg from './banner/Champagne Gold Saree Elegance.webp';
 import banner2Img from './banner/banner-2.webp';
-import editorialEmeraldSareeImg from './editorial_emerald_saree.webp';
 import editorialIvoryTissueImg from './editorial_ivory_tissue.webp';
 import editorialMidnightBanarasiImg from './editorial_midnight_banarasi.webp';
-import atelierVideoConciergeImg from './atelier_video_concierge.webp';
 import artisanZardoziCraftsmanshipImg from './artisan_zardozi_craftsmanship.webp';
-import motionBanarasiPalluSweepImg from './motion_banarasi_pallu_sweep.webp';
-import motionEmeraldCascadeImg from './motion_emerald_kanjeevaram_cascade.webp';
 
 // Authentic Product Catalog Images from D:\project\zarelia\src\assets\images\products
 import fusionSemiKanchiSilkImg from './catalog/fusion_semi_kanchi_silk.webp';
@@ -38,18 +34,14 @@ import crushedGeorgetteSareeImg from './catalog/crushed_georgette_saree.webp';
 export {
   artisanHandloomWeaverImg,
   artisanZardoziCraftsmanshipImg,
-  atelierVideoConciergeImg,
   banarasiBridalSareeImg,
   banner2Img,
   champagneGoldHeroBannerImg,
   chanderiOrganzaSareeImg,
-  editorialEmeraldSareeImg,
   editorialIvoryTissueImg,
   editorialMidnightBanarasiImg,
   kanjeevaramSilkSareeImg,
   luxurySareeHeroBannerImg,
-  motionBanarasiPalluSweepImg,
-  motionEmeraldCascadeImg,
   // Product Catalog
   fusionSemiKanchiSilkImg,
   gubbaraSilkFancyImg,
