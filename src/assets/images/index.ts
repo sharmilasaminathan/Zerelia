@@ -5,8 +5,6 @@ import kanjeevaramSilkSareeImg from './kanjeevaram_silk_saree_1794404051293.webp
 import luxurySareeHeroBannerImg from './luxury_saree_hero_banner_1794404051258.webp';
 import champagneGoldHeroBannerImg from './banner/Champagne Gold Saree Elegance.webp';
 import banner2Img from './banner/banner-2.webp';
-import editorialIvoryTissueImg from './editorial_ivory_tissue.webp';
-import editorialMidnightBanarasiImg from './editorial_midnight_banarasi.webp';
 import artisanZardoziCraftsmanshipImg from './artisan_zardozi_craftsmanship.webp';
 
 // Authentic Product Catalog Images from D:\project\zarelia\src\assets\images\products
@@ -38,8 +36,6 @@ export {
   banner2Img,
   champagneGoldHeroBannerImg,
   chanderiOrganzaSareeImg,
-  editorialIvoryTissueImg,
-  editorialMidnightBanarasiImg,
   kanjeevaramSilkSareeImg,
   luxurySareeHeroBannerImg,
   // Product Catalog

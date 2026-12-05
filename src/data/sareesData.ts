@@ -4,8 +4,6 @@ import {
   chanderiOrganzaSareeImg,
   kanjeevaramSilkSareeImg,
   luxurySareeHeroBannerImg,
-  editorialIvoryTissueImg,
-  editorialMidnightBanarasiImg,
   gubbaraSilkFancyImg,
   semiSoftSilkMannequinImg,
   semiSoftSilkFoldedImg,
@@ -201,7 +199,7 @@ export const SAREES_DATA: SareeProduct[] = [
     discountPercentage: 5,
     priceINR: 950,
     image: royalBridalSilkImg,
-    secondaryImage: editorialIvoryTissueImg,
+
     tags: ['Silk Mark Certified', '24K Tested Gold', 'Muhurtham Heirloom'],
     isBestseller: true,
     isNewArrival: false,
@@ -257,7 +255,7 @@ export const SAREES_DATA: SareeProduct[] = [
     discountPercentage: 5,
     priceINR: 950,
     image: silkCottonSuitMaterialImg,
-    secondaryImage: editorialMidnightBanarasiImg,
+
     tags: ['Couture Edition', 'Scalloped Border', 'Designer Partywear'],
     isBestseller: false,
     isNewArrival: false,
