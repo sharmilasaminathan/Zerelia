@@ -26,6 +26,7 @@ import { FUSION_SEMI_KANCHI_PRODUCTS } from './fusionSemiKanchiData';
 import { SILK_COTTON_PRODUCTS } from './silkCottonData';
 import { LINEN_COTTON_PRODUCTS } from './linenCottonData';
 import { KALYANI_COTTON_PRODUCTS } from './kalyaniCottonData';
+import { NEW_CATALOG_PRODUCTS } from './newSareesData';
 
 export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   INR: { code: 'INR', symbol: '₹', rate: 1, label: 'INR (₹)' },
@@ -419,6 +420,7 @@ export const SAREES_DATA: SareeProduct[] = [
   },
   // 14. Kalyani Cotton Sarees (49 Real Catalog Products)
   ...KALYANI_COTTON_PRODUCTS,
+  ...NEW_CATALOG_PRODUCTS,
   // 15. Satin Chiffon Sarees
   {
     id: 'saree-satin-chiffon-1',
