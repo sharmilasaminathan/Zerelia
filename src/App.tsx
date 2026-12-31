@@ -63,12 +63,23 @@ export default function App() {
 
   useEffect(() => {
     async function loadSupabaseSarees() {
+      let deletedIds: string[] = [];
+      try {
+        const raw = localStorage.getItem('zerelia_deleted_sarees');
+        if (raw) deletedIds = JSON.parse(raw);
+      } catch {}
+
+      if (deletedIds.length > 0) {
+        setSarees((prev) => prev.filter((s) => !deletedIds.includes(s.id)));
+      }
+
       const dbSarees = await fetchSareesFromSupabase();
       if (dbSarees && dbSarees.length >= SAREES_DATA.length) {
+        const filteredDb = dbSarees.filter((s) => !deletedIds.includes(s.id));
         const saved = localStorage.getItem('zerelia_sarees_catalog_v7');
         if (!saved) {
-          setSarees(dbSarees);
-          localStorage.setItem('zerelia_sarees_catalog_v7', JSON.stringify(dbSarees));
+          setSarees(filteredDb);
+          localStorage.setItem('zerelia_sarees_catalog_v7', JSON.stringify(filteredDb));
         }
       }
     }

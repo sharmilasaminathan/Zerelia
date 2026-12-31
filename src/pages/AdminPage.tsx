@@ -450,6 +450,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const handleDeleteSaree = async (saree: SareeProduct) => {
     if (window.confirm(`Are you sure you want to remove "${saree.name}" from the boutique collection?`)) {
+      try {
+        const deletedRaw = localStorage.getItem('zerelia_deleted_sarees');
+        const deletedIds: string[] = deletedRaw ? JSON.parse(deletedRaw) : [];
+        if (!deletedIds.includes(saree.id)) {
+          deletedIds.push(saree.id);
+          localStorage.setItem('zerelia_deleted_sarees', JSON.stringify(deletedIds));
+        }
+      } catch {}
       const updated = sarees.filter((s) => s.id !== saree.id);
       onUpdateSarees(updated);
       showNotification('Saree removed.');
