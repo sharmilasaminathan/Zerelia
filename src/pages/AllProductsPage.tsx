@@ -129,10 +129,28 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
       case 'rating':
         result.sort((a, b) => b.rating - a.rating);
         break;
-      default:
-        // featured: bestsellers first
-        result.sort((a, b) => (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0));
+      default: {
+        // featured: interleave categories round-robin so products appear mixed
+        const byCat: Record<string, typeof result> = {};
+        for (const item of result) {
+          if (!byCat[item.category]) byCat[item.category] = [];
+          byCat[item.category].push(item);
+        }
+        const queues = Object.values(byCat);
+        const mixed: typeof result = [];
+        let added = true;
+        while (added) {
+          added = false;
+          for (const q of queues) {
+            if (q.length > 0) {
+              mixed.push(q.shift()!);
+              added = true;
+            }
+          }
+        }
+        result = mixed;
         break;
+      }
     }
 
     return result;
