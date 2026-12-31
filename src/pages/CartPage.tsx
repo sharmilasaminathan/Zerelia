@@ -277,7 +277,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                 >
                   {freeCount > 0 ? (
                     <p className="font-semibold leading-snug">
-                      ✦ Buy 2 Get 1 Free Offer Applied! You unlocked <strong>{freeCount} Silk Cotton {freeCount === 1 ? 'saree' : 'sarees'} FREE</strong> (−{formatPrice(b2g1DiscountINR, currentCurrency)}).
+                      ✦ Buy 1 Get 1 Free Offer Applied! You unlocked <strong>{freeCount} Silk Cotton {freeCount === 1 ? 'saree' : 'sarees'} FREE</strong> (−{formatPrice(b2g1DiscountINR, currentCurrency)}).
                       {neededForNextFree > 0 && (
                         <span className="block text-xs font-normal mt-0.5 text-emerald-800">
                           Add {neededForNextFree} more Silk Cotton saree to get another saree FREE!
@@ -333,7 +333,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                       <div className="flex flex-wrap gap-1.5 mt-1.5">
                         {isB2G1Eligible(item.saree) && (
                           <span className="text-[9.5px] px-2 py-0.5 rounded bg-[#0A1535] text-[#E2C98A] font-bold border border-[#C9A34A]/40">
-                            ★ BUY 2 GET 1 FREE
+                            ★ BUY 1 GET 1 FREE
                           </span>
                         )}
                         <span className="text-[9.5px] px-2 py-0.5 rounded bg-[#0A1535]/5 text-[#0A1535]/70 font-medium border border-[#0A1535]/10">
@@ -417,7 +417,7 @@ export const CartPage: React.FC<CartPageProps> = ({
 
                   {b2g1DiscountINR > 0 && (
                     <div className="flex justify-between items-center text-emerald-700 font-semibold">
-                      <span>Buy 2 Get 1 Free ({freeCount} Free)</span>
+                      <span>Buy 1 Get 1 Free ({freeCount} Free)</span>
                       <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
                     </div>
                   )}

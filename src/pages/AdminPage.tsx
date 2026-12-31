@@ -350,7 +350,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         ? `✨ Moved "${saree.name}" to Daily Drops (${newDropCount})! (Sarees Catalog: ${newRegCount})`
         : `📦 Moved "${saree.name}" to All Sarees / Products (${newRegCount})! (Daily Drops: ${newDropCount})`
     );
-    await saveSareeToSupabase(updatedSaree);
+    const res = await saveSareeToSupabase(updatedSaree);
+    if (!res.success) {
+      showNotification(`Cloud DB save failed: ${res.error || 'Check Supabase sarees RLS policy'}`);
+    }
   };
 
   const handleOpenEditSaree = (saree: SareeProduct) => {
@@ -459,7 +462,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     const updatedList = sarees.map((s) => (s.id === saree.id ? updatedSaree : s));
     onUpdateSarees(updatedList);
     showNotification(`Stock marked as ${updatedSaree.inStock ? 'Available' : 'Sold Out'}.`);
-    await saveSareeToSupabase(updatedSaree);
+    const res = await saveSareeToSupabase(updatedSaree);
+    if (!res.success) {
+      showNotification(`Cloud DB save failed: ${res.error || 'Check Supabase sarees RLS policy'}`);
+    }
   };
 
   const handleUpdateOrderStatus = async (

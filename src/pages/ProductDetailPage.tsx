@@ -176,7 +176,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <div className="absolute top-3.5 left-3.5 z-10 flex flex-col items-start gap-1.5">
                 <span className="px-2.5 py-1 rounded-full bg-[#0A1535]/85 text-[#E2C98A] text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs border border-[#C9A34A]/30 flex items-center gap-1 shadow-sm">
                   <Sparkles className="w-3 h-3 text-[#C9A34A]" />
-                  <span>{isB2G1Eligible(saree) ? 'Buy 2 Get 1 Free' : 'Pure Handloom Silk'}</span>
+                  <span>{isB2G1Eligible(saree) ? 'Buy 1 Get 1 Free' : 'Pure Handloom Silk'}</span>
                 </span>
               </div>
 
@@ -272,7 +272,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </>
                 ) : isB2G1Eligible(saree) ? (
                   <span className="px-2.5 py-1 rounded-full bg-[#0A1535] text-[#E2C98A] text-xs font-bold uppercase tracking-wider border border-[#C9A34A]/40">
-                    BUY 2 GET 1 FREE · 3 FOR ₹1,200
+                    BUY 1 GET 1 FREE · 2 FOR ₹1,000
                   </span>
                 ) : null}
               </div>
@@ -294,7 +294,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0A1535]">
                     <Sparkles className="w-3.5 h-3.5 text-[#C9A34A]" />
-                    <span>Special Offer: Buy 2 Get 1 Free</span>
+                    <span>Special Offer: Buy 1 Get 1 Free</span>
                   </span>
                   <span className="text-[10px] font-bold uppercase tracking-wider bg-[#0A1535] text-[#E2C98A] px-2 py-0.5 rounded-full">
                     Auto-Applied in Bag
@@ -573,7 +573,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   />
                   {isB2G1Eligible(item) && (
                     <div className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#0A1535]/95 text-[#E2C98A] border border-[#C9A34A]/60 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
-                      BUY 2 GET 1 FREE
+                      BUY 1 GET 1 FREE
                     </div>
                   )}
                 </div>

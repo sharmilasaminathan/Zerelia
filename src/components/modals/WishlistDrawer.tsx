@@ -106,7 +106,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                       </span>
                       {isB2G1Eligible(saree) && (
                         <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded bg-[#0A1535] text-[#E2C98A] font-bold uppercase tracking-wider">
-                          BUY 2 GET 1 FREE
+                          BUY 1 GET 1 FREE
                         </span>
                       )}
                     </div>

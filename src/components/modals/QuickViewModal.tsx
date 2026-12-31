@@ -78,7 +78,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
             {/* Silk Mark Seal Badge */}
             <div className="absolute top-3 left-3 bg-[#0A1535]/90 backdrop-blur-sm text-[#C9A34A] border border-[#C9A34A]/40 text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded">
-              {isB2G1Eligible(saree) ? 'BUY 2 GET 1 FREE' : 'Silk Mark India'}
+              {isB2G1Eligible(saree) ? 'BUY 1 GET 1 FREE' : 'Silk Mark India'}
             </div>
           </div>
 

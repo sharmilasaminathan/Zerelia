@@ -122,7 +122,7 @@ export const BestSellersSection: React.FC<BestSellersSectionProps> = ({
 
                   {isB2G1Eligible(saree) && (
                     <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#0A1535]/95 text-[#E2C98A] border border-[#C9A34A]/60 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
-                      BUY 2 GET 1 FREE
+                      BUY 1 GET 1 FREE
                     </div>
                   )}
 

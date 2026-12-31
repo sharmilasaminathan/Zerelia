@@ -368,7 +368,7 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
             <div className="flex items-center gap-2.5">
               <Sparkles className="w-4 h-4 text-[#C9A34A] shrink-0" />
               <p className="text-xs sm:text-sm font-medium">
-                <strong className="text-[#E2C98A] uppercase tracking-wider mr-1.5">Buy 2 Get 1 Free:</strong>
+                <strong className="text-[#E2C98A] uppercase tracking-wider mr-1.5">Buy 1 Get 1 Free:</strong>
                 Single piece ₹600 · Pick any 3 Silk Cotton sarees &amp; pay only <strong className="text-[#E2C98A]">₹1,200</strong> (1 saree FREE in your bag!)
               </p>
             </div>
@@ -426,7 +426,7 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
                     {/* Buy 2 Get 1 Free Offer Badge */}
                     {isB2G1Eligible(saree) && (
                       <div className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-[#0A1535]/95 text-[#E2C98A] border border-[#C9A34A]/60 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider shadow-xs">
-                        BUY 2 GET 1 FREE
+                        BUY 1 GET 1 FREE
                       </div>
                     )}
 
@@ -495,7 +495,7 @@ export const AllProductsPage: React.FC<AllProductsPageProps> = ({
                         </>
                       ) : isB2G1Eligible(saree) ? (
                         <span className="font-sans text-[10px] sm:text-[11px] font-bold text-[#9A7422] bg-[#C9A34A]/12 px-1.5 py-0.5 rounded shrink-0">
-                          Buy 2 Get 1 · 3 for ₹1,200
+                          Buy 1 Get 1 · 2 for ₹1,000
                         </span>
                       ) : null}
                     </div>

@@ -294,7 +294,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       : paymentScreenshot
       ? 'Screenshot Uploaded'
       : 'UPI Transfer';
-    const offerLine = b2g1DiscountINR > 0 ? `\n✦ Offer Applied: Buy 2 Get 1 Free (${freeCount} Free, -₹${b2g1DiscountINR})` : '';
+    const offerLine = b2g1DiscountINR > 0 ? `\n✦ Offer Applied: Buy 1 Get 1 Free (${freeCount} Free, -₹${b2g1DiscountINR})` : '';
     const message = `Namaste ZERÈLIA Atelier,\n\nI have placed an order on your boutique website.\n\n✦ Order ID: #${orderId}\n✦ Saree(s): ${itemsSummary}${offerLine}\n✦ Total Amount: ₹${finalTotalINR}\n✦ Payment Proof: ${paymentProofText}\n\n✦ Patron Name: ${customerName || 'Valued Patron'}\n✦ Email: ${customerEmail}\n✦ Delivery Address: ${address}, ${apartment ? `${apartment}, ` : ''}${city}, ${state} - ${pincode}\n✦ Mobile: +91 ${phone.replace(/\D/g, '').slice(-10)}\n\nPlease verify payment and confirm dispatch. Thank you!`;
     return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
@@ -346,7 +346,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </div>
             {b2g1DiscountINR > 0 && (
               <p className="flex justify-between items-center text-emerald-700 font-semibold">
-                <span>Buy 2 Get 1 Free ({freeCount} Free):</span>
+                <span>Buy 1 Get 1 Free ({freeCount} Free):</span>
                 <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
               </p>
             )}
@@ -557,7 +557,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </div>
                 {b2g1DiscountINR > 0 && (
                   <div className="flex justify-between text-emerald-700 font-semibold">
-                    <span>Buy 2 Get 1 Free ({freeCount} Free)</span>
+                    <span>Buy 1 Get 1 Free ({freeCount} Free)</span>
                     <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
                   </div>
                 )}
@@ -1338,7 +1338,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </div>
                 {b2g1DiscountINR > 0 && (
                   <div className="flex justify-between text-emerald-700 font-semibold">
-                    <span>Buy 2 Get 1 Free ({freeCount} Free)</span>
+                    <span>Buy 1 Get 1 Free ({freeCount} Free)</span>
                     <span>−{formatPrice(b2g1DiscountINR, currentCurrency)}</span>
                   </div>
                 )}

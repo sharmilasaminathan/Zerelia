@@ -1,10 +1,11 @@
 import { CartItem, SareeProduct } from '../types';
 
-export const B2G1_OFFER_LABEL = 'BUY 2 GET 1 FREE';
+export const B2G1_OFFER_LABEL = 'BUY 1 GET 1 FREE';
 
 export function isB2G1Eligible(saree: SareeProduct): boolean {
   return (
     saree.offerBadge === B2G1_OFFER_LABEL ||
+    saree.offerBadge === 'BUY 2 GET 1 FREE' ||
     saree.category === 'Silk Cotton Sarees'
   );
 }
@@ -41,17 +42,21 @@ export function calculateCartPricing(items: CartItem[]): CartPricingSummary {
   }
 
   const eligibleQty = eligibleUnits.length;
-  const freeCount = Math.floor(eligibleQty / 3);
-  const neededForNextFree = eligibleQty > 0 ? (3 - (eligibleQty % 3)) % 3 : 0;
+  const freeCount = Math.floor(eligibleQty / 2);
+  const neededForNextFree = eligibleQty > 0 ? (2 - (eligibleQty % 2)) % 2 : 0;
 
   eligibleUnits.sort((a, b) => a.priceINR - b.priceINR);
 
   let b2g1DiscountINR = 0;
   const freeItemIds: Record<string, number> = {};
   for (let i = 0; i < freeCount; i++) {
-    const freeUnit = eligibleUnits[i];
-    b2g1DiscountINR += freeUnit.priceINR;
-    freeItemIds[freeUnit.sareeId] = (freeItemIds[freeUnit.sareeId] || 0) + 1;
+    const firstUnit = eligibleUnits[i * 2];
+    const secondUnit = eligibleUnits[i * 2 + 1];
+    // 1 saree = ₹600, Buy 1 Get 1 (2 sarees) = ₹1,000 (₹200 discount per pair)
+    const pairTotal = firstUnit.priceINR + secondUnit.priceINR;
+    const pairDiscount = Math.max(0, pairTotal - 1000);
+    b2g1DiscountINR += pairDiscount;
+    freeItemIds[secondUnit.sareeId] = (freeItemIds[secondUnit.sareeId] || 0) + 1;
   }
 
   const finalTotalINR = Math.max(0, subtotalINR - b2g1DiscountINR);
