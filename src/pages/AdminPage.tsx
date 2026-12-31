@@ -1123,11 +1123,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     className="w-full px-3 py-2 bg-[#060D20] text-xs text-[#FDFBF7] rounded-lg border border-[#C9A34A]/30 focus:outline-none focus:border-[#C9A34A]"
                   >
                     <option value="All">All Categories ({sarees.length})</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
+                    {Array.from(new Set([...categories.map((c) => c.name), ...sarees.map((s) => s.category)])).map(
+                      (catName) => (
+                        <option key={catName} value={catName}>
+                          {catName}
+                        </option>
+                      )
+                    )}
                   </select>
                 </div>
               </div>
